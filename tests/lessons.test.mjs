@@ -129,6 +129,16 @@ const NT={20:[7.9,3.9,2],25:[9.9,5.6,3.3],28:[11.4,7.1,4.4],30:[15.3,9.8,6.6],32
 // RC 梁：先猜中性軸，混凝土切薄片加總壓力，直到跟鋼筋拉力相等；力矩對受壓邊緣取
 const fiber=(d,As)=>{const b1=Math.min(.85,Math.max(.65,.85-(d.fc-280)/1400)),n=400,sum=c=>{const h=c*b1/n;let F=0,M=0;for(let i=0;i<n;i++){const q=.85*d.fc*d.b*h;F+=q;M+=q*(i+.5)*h}return[F,M]},st=c=>As*Math.min(d.fy,2.04e6*.003*(d.d-c)/c);
  const c=root0(c=>sum(c)[0]-st(c),.01,d.d),et=.003*(d.d/c-1);return{a:b1*c,et,M:(st(c)*d.d-sum(c)[1])/1e5,phi:Math.min(.9,Math.max(.65,.65+(et-.002)/.012))}};
+// 任意斷面切薄片（寬度改變處 hf 一定是分界）：w(y)＝深度 y 處的寬、bars＝[[面積, 深度]…]、c＝中性軸。回傳軸力 P（tf，壓為正）和對深度 ref 的彎矩 M（tf·m）
+const b1of=f=>Math.min(.85,Math.max(.65,.85-(f-280)/1400)),phiOf=(d,c)=>Math.min(.9,Math.max(.65,.65+(.003*(d/c-1)-.002)/.012));
+const fib=(d,w,c,ref)=>{const a=Math.min(d.H,b1of(d.fc)*c),t=Math.min(a,d.hf??a),n=20;let P=0,M=0;for(const [p,r] of [[0,t],[t,a]])for(let i=0;i<n&&r>p;i++){const h=(r-p)/n,y=p+(i+.5)*h,q=.85*d.fc*w(y)*h;P+=q;M+=q*(ref-y)}for(const [A,y] of d.bars){const f=Math.max(-d.fy,Math.min(d.fy,2.04e6*.003*(1-y/c)))-(y<a?.85*d.fc:0);P+=A*f;M+=A*f*(ref-y)}return{P:P/1e3,M:M/1e5}};
+// 純彎曲：找軸力等於 0 的中性軸
+const flex=(d,w)=>{const s={...d,H:d.d*1.2},c=root0(c=>fib(s,w,c,0).P,.05,d.d),M=fib(s,w,c,0).M;return{a:b1of(d.fc)*c,c,phiM:phiOf(d.d,c)*M,M}};
+// 45° 裂縫從不同位置穿過，平均切到幾組箍筋
+const cut=(d,s)=>{let n=0;for(let i=0;i<4000;i++){const o=(i+.5)/4000*s;n+=Math.floor((d+o)/s)}return n/4000};
+// 有效慣性矩：用柔度（1/I）加權的寫法；撓度：單位力法積分
+const ieff=(M,d)=>{const r=Math.min(1,2*d.Mcr/3/M)**2;return M<=2*d.Mcr/3?d.Ig:1/(r/d.Ig+(1-r)/d.Icr)};
+const sag=(w,L,E,I)=>2*integ(x=>w*x*(L-x)/2*x/2,0,L/2,1000)*1e5*1e4/(E*I);
 // 每課每題型的獨立驗算，回傳各格的期望值
 const CHECK={
 '01-units-trig':[
@@ -256,7 +266,35 @@ const CHECK={
 '30-rc-beam':[
  d=>{const q=fiber(d,d.As);return[q.a,q.et*1000,q.phi*q.M]},
  d=>{const As=root0(x=>.9*fiber(d,x).M-d.Mu,.1,.0214*d.b*d.d);return[fiber(d,As).a,As,d.b*d.d*Math.max(14,.8*d.fc**.5)/d.fy]},
- d=>{const q=fiber(d,d.As);return[q.et*1000,q.phi,q.phi*q.M]}]
+ d=>{const q=fiber(d,d.As);return[q.et*1000,q.phi,q.phi*q.M]}],
+'31-doubly-beam':[
+ d=>{const q=flex({...d,bars:[[d.As1,d.d1],[d.As,d.d]]},()=>d.b);return[q.a,.003*(1-d.d1/q.c)*1000,q.phiM]},
+ d=>{const q=flex({...d,bars:[[d.As1,d.d1],[d.As,d.d]]},()=>d.b);return[q.c,.003*(1-d.d1/q.c)*2.04e6,q.phiM]},
+ // 中性軸固定在應變 0.005 的位置，慢慢加上層鋼筋直到彎矩夠
+ d=>{const c=d.d*3/8,g=A=>fib({...d,H:d.d,bars:[[A,d.d1]]},()=>d.b,c,d.d),A=root0(A=>.9*g(A).M-d.Mu,0,200);return[.9*g(0).M,A,g(A).P/d.fy*1000]}],
+'32-t-beam':[
+ d=>{const one=d.side?Math.min(d.hf*6,d.sw/2,d.ln/12):Math.min(d.hf*8,d.sw/2,d.ln/8),bf=d.bw+one+(d.side?0:one),q=flex({...d,bars:[[d.As,d.d]]},y=>y<d.hf?bf:d.bw);return[bf,q.a,q.phiM]},
+ d=>{const q=flex({...d,bars:[[d.As,d.d]]},y=>y<d.hf?d.bf:d.b),f=y=>y<d.hf?d.bf-d.b:0;return[fib({...d,H:d.d,bars:[]},f,d.d*2,0).P,q.a,q.phiM]},
+ d=>{const g=A=>flex({...d,bars:[[A,d.d]]},y=>y<d.hf?d.bf:d.b),A=root0(A=>g(A).phiM-d.Mu,1,120);return[g(A).a,A,d.b*d.d*Math.max(14,.8*d.fc**.5)/d.fy]}],
+'33-shear':[
+ d=>{const c=.53*Math.sqrt(d.fc*(d.b*d.d)**2)/1e3,v=cut(d.d,d.s)*d.Av*d.fy/1e3;return[c,v,(c+v)*3/4]},
+ // 間距從大到小試，第一個全部條件都過的就是上限
+ d=>{const u=Math.sqrt(d.fc)*d.b*d.d/1e3,V=d.Vu*4/3-.53*u;let s=60;while(s>(V>1.06*u?Math.min(30,d.d/4):d.d/2)||d.Av/s<.2*Math.sqrt(d.fc)*d.b/d.fy||d.Av/s<3.5*d.b/d.fy)s-=.004;return[V,root0(s=>d.Vu-.75*(.53*u+d.d/s*d.Av*d.fy/1e3),.5,200),s]},
+ d=>{const u=Math.sqrt(d.fc)*d.b*d.d/1e3,V=x=>integ(()=>d.w,x,d.L/2),v=V(d.d/100);return[v,root0(s=>v-.75*(.53*u+d.d/s*d.Av*d.fy/1e3),.5,200),root0(x=>.75*.265*u-V(x),0,d.L/2)]}],
+'34-column':[
+ d=>{let s=1;while(s+.005<=16*d.db&&s+.005<=48*d.dt&&s+.005<=d.b&&s+.005<=d.h)s+=.005;return[d.Ast*100/(d.b*d.h),.65*.8*fib({...d,H:d.h,bars:[[d.Ast,d.h/2]]},()=>d.b,1e7,0).P,s]},
+ d=>{const q=fib({...d,H:d.h,bars:[[d.As1,d.d1],[d.As,d.d]]},()=>d.b,d.c,d.h/2);return[.003*(d.d/d.c-1)*2.04e6,q.P,q.M]},
+ d=>{const g=c=>fib({...d,H:d.h,bars:[[d.As1,d.d1],[d.As,d.d]]},()=>d.b,c,d.h/2),c=root0(c=>g(c).P-d.Pn,8,d.d);return[c*b1of(d.fc),phiOf(d.d,c),g(c).M]}],
+'35-development':[
+ // 從「平均握裹應力 × 表面積＝拉力」反推；係數在這裡重抄一次表 25.4.2.3
+ d=>{const k=d.db>2?(d.good?5.3:3.5):(d.good?6.6:4.4),u=k*Math.sqrt(d.fc)/4/(d.top?1.3:1),l=d.fy*Math.PI*d.db**2/4/(u*Math.PI*d.db);return[Math.max(30,l),Math.max(30,l*1.3)]},
+ d=>{const c=d.cv*2<d.sp?d.cv:d.sp/2,k=Math.min(2.5,c/d.db+40*d.Atr/d.s/d.n/d.db);return[c,k,Math.max(30,d.fy*d.db/3.5/Math.sqrt(d.fc)/k*(d.top?1.3:1)*(d.db<2?.8:1))]},
+ d=>{const p=d.fc>=420?1:.6+d.fc/1050,l=Math.max(15,8*d.db,Math.sqrt(d.db**3/d.fc)*d.fy/23*d.pr*p);return[p,l,l+d.cv]}],
+'36-serviceability':[
+ // 中性軸：上下面積矩相等；慣性矩用積分；鋼筋應力由混凝土應變推
+ d=>{const x=root0(x=>integ(y=>d.b*y,0,x)-d.n*d.As*(d.d-x),1,d.d),I=integ(y=>d.b*y*y,0,x,2000)+d.n*d.As*(d.d-x)**2,k=d.Ma*1e5/(I),f=d.n*k*(d.d-x);return[x,I,f,Math.min(84000/f,106400/f-2.5*d.cc)]},
+ d=>{const M=w=>w*d.L**2/8,D=w=>sag(w,d.L,d.Ec,ieff(M(w),d));return[ieff(M(d.wD+d.wL),d),D(d.wD+d.wL),D(d.wD+d.wL)-D(d.wD)]},
+ d=>{const xi=[[3,1],[6,1.2],[12,1.4],[60,2]].find(q=>q[0]===d.mo)[1],l=xi/(1+50*d.rho/100),a=l*(d.D+d.Lv*d.p/100);return[l,a,a+d.Lv]}]
 };
 const clean=(s,msg)=>assert.ok(!/NaN|undefined|Infinity|null/.test(s),`${msg} 出現異常文字：${s.match(/.{0,40}(NaN|undefined|Infinity|null).{0,20}/)?.[0]}`);
 
@@ -328,6 +366,14 @@ test('逐步例題：答案獨立重算',()=>{
  Object.assign(want,{'25-consolidation-settlement':[180,c9(80,120,120),c9(120,180,120),c9(80,180,120)],'26-consolidation-time':[6,cv,mv*1000,mv*3000,mv*1500,t9,.03/1.75*600*integ(x=>1/x/Math.LN10,t9,t9+15)],
   '27-shear-strength':[300,200,p7,th7,300*Math.cos(rad(th7))**2+100*Math.sin(rad(th7))**2],'28-earth-pressure':[K,K*90,integ(z=>K*18*z,0,5),integ(()=>K*10,0,5),integ(z=>K*(18*z+10)*(5-z),0,5)],
   '29-bearing-capacity':[10*NT[30][0],27*NT[30][1],18*NT[30][2],153+264.6+118.8,(153+264.6+118.8)/3+18],'30-rc-beam':[20.28*4.2,rc.a,rc.a/.85,rc.et*1000,rc.M,rc.phi*rc.M]});
+ // 雙筋梁、T 形梁、剪力、柱、伸展、撓度
+ const mt={fc:280,fy:4200},S1={...mt,H:70,bars:[[10.14,6],[40.56,64]]},dbl=flex({...mt,d:64,bars:S1.bars},()=>30),tbm=flex({...mt,d:60,hf:10,bars:[[64.7,60]]},y=>y<10?100:40),eps=(z,c)=>3*Math.abs(z/c-1),r8=Math.sqrt(280);
+ const C1={...mt,H:60,bars:[[38.8,7],[38.8,53]]},cc=root0(c=>fib(C1,()=>50,c,30).P-265,10,40),B={Ig:630000,Mcr:7},nx=root0(x=>17.5*x*x-8.16*30.4*(52-x),1,50);B.Icr=integ(y=>35*y*y,0,nx,2000)+8.16*30.4*(52-nx)**2;const g8=w=>sag(w,8,250000,ieff(8*w,B));
+ // 題目自己給的檢查點：上層鋼筋應變 0.002（c = 21，考題視為剛好降伏）時，軸壓強度是 203 tf
+ close(integ(()=>.85*.28*50,0,.85*21)+38.8*(4.2-.238)-38.8*4.2,203,.5,'114 年第一題的 203 tf');
+ Object.assign(want,{'31-doubly-beam':[10.14*(4.2-.238),dbl.a,eps(6,dbl.c),eps(64,dbl.c),dbl.M,dbl.phiM],'32-t-beam':[64.7*4200/(.85*280*100),.85*.28*60*10,tbm.a,eps(60,tbm.c),tbm.M,tbm.phiM],
+  '33-shear':[integ(()=>8,0,4),integ(()=>8,.54,4),.53*r8*1.62,27.68/.75-.53*r8*1.62,1.42*4.2*54/(27.68/.75-.53*r8*1.62)],'34-column':[38.8*3.962,38.8*4.2,b1of(280)*cc,eps(53,cc),phiOf(53,cc),fib(C1,()=>50,cc,30).M],
+  '35-development':[4200*2.54/5.3/r8,1.3*4200*2.54/5.3/r8,1.69*4200*2.54/5.3/r8,.6+4/15,4200*(.6+4/15)/23/r8*Math.sqrt(2.54**3)],'36-serviceability':[2.04*30.4/.25,nx,B.Icr,ieff(15.2,B),g8(1.9),g8(1),g8(1.9)-g8(1)]});
  // 考題附的 U–Tv 公式是近似式，跟理論級數解相差要在 1.5% 以內
  for(const U of [30,50,60,70,90]){const T=root0(x=>uT(x)-U,0,3);let s=0;for(let m=0;m<200;m++){const M=Math.PI*(2*m+1)/2;s+=2/M/M*Math.exp(-M*M*T)}close(100*(1-s),U,.015*U,`壓密度 ${U}%`)}
  // 第 21 課講解的 114 年第三題：P 相同、每段 4 m 時，C 不轉、固定端彎矩都是 2P

@@ -14,9 +14,11 @@ const LESSONS=[
  '19-influence-beam','20-influence-truss','21-frame',
  '22-soil-phases','23-effective-stress','24-seepage',
  '25-consolidation-settlement','26-consolidation-time','27-shear-strength',
- '28-earth-pressure','29-bearing-capacity','30-rc-beam'
+ '28-earth-pressure','29-bearing-capacity','30-rc-beam',
+ '31-doubly-beam','32-t-beam','33-shear',
+ '34-column','35-development','36-serviceability'
 ];
-const CORE=['random','grader','scheduler','beam','section','truss','pic','soil'];
+const CORE=['random','grader','scheduler','beam','section','truss','pic','soil','rc'];
 const me=document.currentScript,base=me.src.replace(/boot\.js.*$/,'');
 const files=[...CORE.map(f=>`core/${f}`),'lessons/registry',...LESSONS.map(f=>`lessons/${f}`),'core/progress','core/ui',`pages/${me.dataset.page}`];
 for(const f of files){const s=document.createElement('script');s.src=`${base}${f}.js`;s.async=false;document.head.append(s)}
