@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>結構設計｜土木技師六科的加減邏輯</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Noto+Sans+TC:wght@400;500;700;900&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/css/base.css">
+</head>
+<body>
+
+<!-- 頂端：回首頁 -->
+<header class="bar"><div class="wrap"><a href="../index.html">← 回首頁：土木技師六科的加減邏輯</a></div></header>
+
+<!-- 本科內容：左邊講解、右邊互動圖 -->
+<main>
+<section class="subj alt"><div class="wrap">
+<span class="tag">科目二</span><h1>結構設計：把壓應力一條條加起來</h1>
+<div class="grid">
+<div>
+<p class="one">混凝土梁受壓那一側能出多少力，就是每一薄層的「應力 × 面積」全部加總。</p>
+<div class="f">C = ∫ σ · b dy ≈ Σ σᵢ · b · Δy</div>
+<dl class="parts">
+<dt>σ</dt><dd>應力，每平方毫米受多少力（MPa）。離中性軸越遠越大</dd>
+<dt>b</dt><dd>梁寬</dd>
+<dt style="color:var(--sub)">Δy</dt><dd>每一薄層的厚度</dd>
+<dt style="color:var(--add)">C</dt><dd>受壓合力，跟鋼筋的拉力配對，形成抵抗彎矩</dd>
+</dl>
+<p>規範不要你真的去積分，而是用一個面積相同的<b>等值矩形</b>（0.85f′c × a）來代替這條曲線。考試算的 a，其實就是這個積分的捷徑。</p>
+<div class="exam"><b>考試怎麼問：</b>求中性軸深度 c 或等值塊深度 a、算標稱彎矩 Mn、檢查鋼筋是否降伏。全部都從「壓力合力 = 拉力合力」出發。</div>
+</div>
+<div class="panel">
+<svg id="r-svg" height="320" role="img" aria-label="梁斷面受壓區被切成薄層，右側顯示每層應力大小"></svg>
+<label for="r-n" style="font-weight:600">受壓區切成幾層：<span id="r-nv">5</span> 層</label>
+<input id="r-n" type="range" min="2" max="40" value="5">
+<div class="read" id="r-read"></div>
+<div class="note">示範值：f′c = 28 MPa，b = 300 mm，c = 200 mm。應力曲線採 Hognestad 拋物線形式，只是用來示範，跟規範的等值矩形數值不會完全相同。</div>
+</div>
+</div>
+</div></section>
+</main>
+
+<!-- 底部：上一科／回首頁／下一科 -->
+<nav class="wrap pager" aria-label="科目切換">
+<a href="01-structure-analysis.html"><small>上一科</small>← ① 結構分析</a>
+<a href="../index.html"><small>全部科目</small>回首頁</a>
+<a href="03-geotechnical.html"><small>下一科</small>③ 大地工程 →</a>
+</nav>
+<footer class="wrap foot">頁面上的公式已經簡化成教學用的形式，例題數值都是示範值；正式準備考試請對照教科書與現行規範。</footer>
+
+<!-- 先載入共用函式，再載入本科示範 -->
+<script src="../assets/js/chart-utils.js"></script>
+<script src="../assets/js/demos/02-structure-design.js"></script>
+</body>
+</html>

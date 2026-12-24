@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>結構分析｜土木技師六科的加減邏輯</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Noto+Sans+TC:wght@400;500;700;900&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/css/base.css">
+</head>
+<body>
+
+<!-- 頂端：回首頁 -->
+<header class="bar"><div class="wrap"><a href="../index.html">← 回首頁：土木技師六科的加減邏輯</a></div></header>
+
+<!-- 本科內容：左邊講解、右邊互動圖 -->
+<main>
+<section class="subj"><div class="wrap">
+<span class="tag">科目一</span><h1>結構分析：一路「加」四次</h1>
+<div class="grid">
+<div>
+<p class="one">剪力是把載重一路加過來，彎矩是把剪力一路加過來。</p>
+<div class="f">V(x) = R − ∫w dx　　M(x) = ∫V dx</div>
+<dl class="parts">
+<dt>w</dt><dd>每公尺壓了多重（kN/m），也就是梁上的載重</dd>
+<dt>R</dt><dd>支承往上頂的力</dd>
+<dt>V</dt><dd>剪力：從左端開始，所有往上、往下的力加總的結果</dd>
+<dt>M</dt><dd>彎矩：剪力圖從左到目前位置的面積總和</dd>
+<dt style="color:var(--add)">∫ … dx</dt><dd>從左邊開始累加到目前位置</dd>
+</dl>
+<p>反過來看就是「減」：彎矩圖的斜率（每走一點點彎矩<b class="s">變多少</b>）剛好等於剪力。所以剪力為 0 的位置，彎矩最大。</p>
+<div class="exam"><b>考試怎麼問：</b>畫剪力圖與彎矩圖、求最大彎矩位置、用虛功法求撓度。後面再加兩次累加：彎矩 → 轉角 → 撓度。</div>
+</div>
+<div class="panel">
+<svg id="b-svg" height="430" role="img" aria-label="簡支梁的載重、剪力圖與彎矩圖，游標位置左側的面積被標示出來"></svg>
+<div class="ctl">
+<div><label for="b-w">均布載重 w：<span id="b-wv">4</span> kN/m</label><input id="b-w" type="range" min="1" max="10" step="0.5" value="4"></div>
+<div><label for="b-x">看哪個位置 x：<span id="b-xv">2.0</span> m</label><input id="b-x" type="range" min="0" max="8" step="0.1" value="2"></div>
+</div>
+<div class="read" id="b-read"></div>
+<div class="note">簡支梁，跨度 L = 8 m，示範用數值。</div>
+</div>
+</div>
+</div></section>
+</main>
+
+<!-- 底部：上一科／回首頁／下一科 -->
+<nav class="wrap pager" aria-label="科目切換">
+<a href="06-construction-management.html"><small>上一科（繞回最後一科）</small>← ⑥ 營建管理</a>
+<a href="../index.html"><small>全部科目</small>回首頁</a>
+<a href="02-structure-design.html"><small>下一科</small>② 結構設計 →</a>
+</nav>
+<footer class="wrap foot">頁面上的公式已經簡化成教學用的形式，例題數值都是示範值；正式準備考試請對照教科書與現行規範。</footer>
+
+<!-- 先載入共用函式，再載入本科示範 -->
+<script src="../assets/js/chart-utils.js"></script>
+<script src="../assets/js/demos/01-structure-analysis.js"></script>
+</body>
+</html>
