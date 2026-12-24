@@ -36,24 +36,38 @@ else if(!Scheduler.unlocked(Progress.load(),ids,L.id)){
   });
   const b=el('button','btn','下一步：跟著做一題');b.type='button';b.addEventListener('click',()=>go('guide'));p.append(b);
  }
- // ② 跟著做：一次只出現一步
+ // ② 跟著做：一次只出現一步，可以回上一步或整題重來
  {
   const p=$('p-guide'),g=el('div','two'),left=el('div','sticky'),right=el('div');
   left.append(el('p','prompt',L.guide.prompt));figure(left,L.guide.fig);g.append(left,right);p.append(g);
+  const button=(cls,label,fn)=>{const b=el('button',cls,label);b.type='button';b.addEventListener('click',fn);return b};
+  // 捲到最後一塊；有輸入框就順便把游標放進去
+  const reveal=()=>{const x=right.lastElementChild;x.querySelector('input,textarea,.choice')?.focus({preventScroll:true});x.scrollIntoView({block:'nearest'})};
+  // 回到第 i 步：清掉那一步和後面的內容，重新作答
+  const back=i=>{while(right.children.length>i)right.lastElementChild.remove();step(i);reveal()};
+  // 往回走的按鈕，第 1 步不用顯示
+  const nav=i=>i?[button('btn ghost','上一步',()=>back(i-1)),button('btn ghost','全部重來',()=>back(0))]:[];
   const step=i=>{
    if(i>=L.guide.steps.length){
     Progress.update(s=>Scheduler.stepsDone(s,L.id));
-    const end=el('div','solution',`<h3>這題完成了</h3><p>${L.essay?'接下來換你自己答。不看課文，先想再點。':'接下來換你自己算。數字每次都不同，準備好紙筆和計算機。'}</p>`);
+    const end=el('div','solution',`<h3>這題完成了</h3><p>${L.essay?'接下來換你自己答。不看課文，先想再點。':'接下來換你自己算。數字每次都不同，準備好紙筆和計算機。'}</p>`),row=el('div','actions');
     if(L.guide.doneFig)figure(end,L.guide.doneFig);
-    const b=el('button','btn',L.essay?'開始自己答':'開始自己算');b.type='button';b.addEventListener('click',()=>go('practice'));end.append(b);right.append(end);return;
+    row.append(button('btn',L.essay?'開始自己答':'開始自己算',()=>go('practice')),...nav(i));end.append(row);right.append(end);return;
    }
-   const s=L.guide.steps[i],label=`<b>第 ${i+1} 步</b>　${s.ask}`,f=s.kind?essayField(s,label):field({...s,label}),form=el('form','panel step'),row=el('div','actions'),hint=el('p','hint');
-   form.noValidate=true;hint.setAttribute('aria-live','polite');
-   const ok=el('button','btn',s.kind==='recall'?'寫好了，對照要點':'確認'),h=el('button','btn ghost','給我提示');h.type='button';row.append(ok,h);form.append(f.box,row,hint);right.append(form);
+   const s=L.guide.steps[i],label=`<b>第 ${i+1} 步</b>　${s.ask}`,f=s.kind?essayField(s,label):field({...s,label}),form=el('form','panel step'),row=el('div','actions'),hint=el('ol','hints');
+   form.noValidate=true;hint.setAttribute('aria-live','polite');hint.setAttribute('aria-label','提示');
+   const ok=el('button','btn',s.kind==='recall'?'寫好了，對照要點':'確認');
    let n=0;
-   const done=()=>{f.lock();row.remove();hint.className='why';hint.textContent=s.why;step(i+1);right.lastElementChild.querySelector('input,textarea,.choice')?.focus({preventScroll:true});right.lastElementChild.scrollIntoView({block:'nearest'})};
-   const more=()=>{if(n<s.hints.length){hint.textContent=`提示：${s.hints[n++]}`;if(n===s.hints.length)h.textContent='直接看這一步'}else{f.reveal();done()}};
-   h.addEventListener('click',more);
+   const done=()=>{
+    f.lock();row.remove();
+    // 看過的提示收起來，隨時可以再展開
+    if(n){const d=el('details','hintbox','<summary>再看一次提示</summary>');d.append(hint);form.append(d)}else hint.remove();
+    form.append(el('p','why',s.why));step(i+1);reveal();
+   };
+   // 提示一個一個加上去，前面的會留著
+   const more=()=>{if(n<s.hints.length){hint.append(el('li','',s.hints[n++]));if(n===s.hints.length)h.textContent='直接看這一步'}else{f.reveal();done()}};
+   const h=button('btn ghost','給我提示',more);
+   row.append(ok,h,...nav(i));form.append(f.box,row,hint);right.append(form);
    form.addEventListener('submit',e=>{e.preventDefault();const r=f.grade();if(r==='wait'){ok.textContent='對完了';h.hidden=true}else if(r==='ok'||r==='end')done();else if(r==='no'&&n===0)more()});
   };
   step(0);
