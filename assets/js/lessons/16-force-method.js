@@ -41,6 +41,14 @@ think:[
  {q:'靜不定梁的支承稍微下沉，會產生內力嗎？靜定梁呢？',opts:['兩種都會','只有靜不定會','兩種都不會'],a:1,why:'靜定梁可以跟著歪過去，不受阻擋；靜不定梁有多餘的束制，硬被拉歪就會產生彎矩。'}],
 guide:{prompt:'梁長 <b>6 m</b>，A 端固定、B 端滾支，均布載重 <b>8 kN/m</b>，EI 為常數。求反力和固定端彎矩。',
  fig:load({L:6,fix:true,sup:[6],udl:[{w:8,a:0,b:6}]},'一端固定、一端滾支的梁'),doneFig:full({L:6,fix:true,sup:[6],udl:[{w:8,a:0,b:6}]},[0,6],[-36,0],'完成的剪力圖與彎矩圖'),
+ // 每一步的標示圖（橘色＝這一步要找的），順序和 steps 相同
+ figs:(({T,Ln,arrow,num},P,M)=>(()=>{
+  const b={L:6,fix:true,sup:[6],udl:[{w:8,a:0,b:6}]},no={...b,off:[6]},one={...no,udl:[]},sag=(X,y,a,c,d='')=>P.curve(p=>{const z=(p-X(0))/(X(6)-X(0));return y+8*Math.sign(a)+a*z*z*(3-z)/2},X(0)+3,X(6),c,3.5,d);
+  return [M.beam(136,{...no,names:'A '},'先把 B 支承拿掉，右端會*往下垂多少*？',({X,y})=>sag(X,y,34,'add')+P.dim(X(6)+8,y,X(6)+8,y+42,'δ₀',{c:'sub'})),
+   M.beam(120,one,'只在 B 往上推 ~1 kN~，右端會*抬高多少*？',({X,y})=>sag(X,y,-22,'add')+arrow(X(6),y+42,X(6),y+10,'add',4)+T(X(6)-10,y+38,'1 kN',{c:'add',b:1,a:'end'})+P.dim(X(6)+8,y-30,X(6)+8,y,'f',{c:'sub'})),
+   M.beam(142,b,'真正的梁在 B 不會動，所以 *R<sub>B</sub>* 推回來的量，要剛好等於垂下去的量。',({X,y})=>M.up(X(6),y,P.sb('R','B')+' ?','sub',-1)),
+   M.beam(142,b,'全部載重扣掉 ~B 分擔的~，剩下的由 *A* 往上頂。',({X,y})=>M.up(X(6),y,'18 kN','add',-1)+M.up(X(0),y,P.sb('R','A')+' ?')),
+   M.beam(142,b,'固定端會擋住轉動，這個*彎矩*＝載重的力矩 − ~R<sub>B</sub> 的力矩~。',({X,y})=>M.up(X(6),y,'18 kN','add',-1)+P.turn(X(0),y,36,-50,58,'sub',4)+T(X(0)+44,y+28,'M ?',{c:'sub',b:1,a:'start'}))]})())(Beam,Pic,Mark),
  steps:[
   {ask:'拿掉 B 支承，B 會下垂多少？填 EI × δ₀ 的值。',unit:'kN·m³',answer:1296,d:0,hints:['懸臂梁均布載重：wL⁴ ÷ 8EI。','8 × 6⁴ ÷ 8。'],why:'8 × 1296 ÷ 8 = 1296，也就是 δ₀ = 1296/EI'},
   {ask:'在 B 往上推 1 kN，抬高多少？填 EI × f 的值。',unit:'m³',answer:72,d:0,hints:['懸臂梁端點集中力：L³ ÷ 3EI。'],why:'6³ ÷ 3 = 72，f = 72/EI'},

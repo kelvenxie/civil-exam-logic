@@ -61,6 +61,16 @@ think:[
  {q:'鋼筋混凝土梁為什麼不用查側向扭轉挫屈？',opts:['斷面粗短，不容易側扭','混凝土不受壓','規範忘了'],a:0,why:'實心矩形的扭轉剛度很大。H 型鋼的翼板和腹板都薄，扭轉剛度小很多。'}],
 guide:{prompt:'<b>114 年結構設計第四題。</b>簡支鋼梁跨度 <b>600 cm</b>，用熱軋 <b>RH 434 × 299 × 10 × 15</b>，只有兩端有側向支撐。F<sub>y</sub> = <b>3.5</b>、F<sub>r</sub> = <b>0.7 tf/cm²</b>，L<sub>p</sub> = <b>304</b>、L<sub>r</sub> = <b>792 cm</b>，C<sub>b</sub> = <b>1.2</b>。S<sub>x</sub> = <b>2100</b>、Z<sub>x</sub> = <b>2320</b>、S<sub>y</sub> = <b>447</b>、Z<sub>y</sub> = <b>682 cm³</b>，b<sub>f</sub>/(2t<sub>f</sub>) = <b>9.97</b>，腹板結實。求強軸和弱軸的標稱彎矩強度。',
  fig:hfig(FX,{d:'434',b:'299',tw:'10',tf:'15'},'H 型斷面','單位 mm'),doneFig:{h:190,aria:'側向扭轉挫屈的強度曲線',draw:W=>curve(W,EX,{Lb:600,Cb:1.2})},
+ // 每一步的標示圖（橘色＝這一步要找的），順序和 steps 相同
+ figs:(({T,Ln,arrow,num},P,M)=>(()=>{
+  const q={d:43.4,b:29.9,tw:1,tf:1.5},s=(cap,over,dx=0)=>M.fig(164,cap,W=>{const z=Steel.px(q,120,120),x=W/2-dx;return Steel.hs(x,24,q,{H:120,mb:120})+over(x,z)}),
+   st=(cap,f)=>s(cap,(x,z)=>{const X=x+z.B/2+58;return Ln(X,24,X,144,'ink',1.5)+f(X)+Ln(x-z.B/2-6,84,X+34,84,'mut',1.3,'5 4')},36);
+  return [st('斷面*每個地方都降伏*，應力是上下兩塊長方形。',X=>P.box(X-26,24,26,60,{f:'add',o:.3,s:'add'})+P.box(X,84,26,60,{f:'sub',o:.35,s:'sub'})),
+   st('只有*最外緣*剛要降伏，應力是三角形。還要扣掉製造時留下的殘餘應力。',X=>P.poly([[X,84],[X,24],[X-26,24]],{f:'add',o:.3,s:'add'})+P.poly([[X,84],[X,144],[X+26,144]],{f:'sub',o:.35,s:'sub'})),
+   M.fig(190,'~曲線~ 是梁側向沒撐住時的強度。L<sub>b</sub> = 600 cm 對上去，*高度*是多少？',W=>curve(W,EX,{Lb:600,Cb:1.2})),
+   s('*翼板*太寬太薄會皺起來。λ<sub>p</sub> 是還算厚實的上限，拿 ~λ = 9.97~ 跟它比。',(x,z)=>P.box(x,24,z.B/2,z.t,{f:'sub',o:.6,s:'sub'})+P.path('M'+x+' 20q12 -10 24 0t'+(z.B/2-24)+' 0',{s:'sub',w:2.5})),
+   M.cards('三個數字取*最小*的。',[[P.sb('M','p'),'全部降伏'],['側向扭轉','整根梁歪掉'],['局部挫屈','翼板皺起來']]),
+   s('弱軸彎曲是繞著*直的這條軸*彎，主要由 ~兩片翼板~ 出力。',(x,z)=>P.box(x-z.B/2,24,z.B,z.t,{f:'add',o:.45,s:'add'})+P.box(x-z.B/2,144-z.t,z.B,z.t,{f:'add',o:.45,s:'add'})+Ln(x,8,x,160,'sub',3,'7 4'))]})())(Beam,Pic,Mark),
  steps:[
   {ask:'強軸的塑性彎矩 M<sub>p</sub> 是多少？',unit:'tf·m',answer:81.2,d:1,hints:['3.5 × 2320 = 8120 tf·cm，再除以 100。'],why:'81.2 tf·m'},
   {ask:'強軸的 M<sub>r</sub> 是多少？',unit:'tf·m',answer:58.8,d:1,hints:['(3.5 − 0.7) × 2100 ÷ 100。'],why:'58.8 tf·m'},

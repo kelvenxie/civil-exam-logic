@@ -48,9 +48,17 @@ think:[
 guide:{prompt:'簡支梁長 <b>6 m</b>，距 A 端 <b>2 m</b> 有 <b>12 kN</b> 集中力。一步步求 V、M 圖的關鍵數值。',
  fig:load({L:6,sup:[0,6],pts:[{P:12,x:2}]},'6 m 簡支梁受 12 kN 集中力'),
  doneFig:full({L:6,sup:[0,6],pts:[{P:12,x:2}]},'完成的剪力圖與彎矩圖'),
+ // 每一步的標示圖（橘色＝這一步要找的），順序和 steps 相同
+ figs:(({T,Ln,arrow,num},P,M)=>(()=>{
+  const b={L:6,sup:[0,6]},f={...b,pts:[{P:12,x:2}]},V=(x,y)=>arrow(x+7,y-20,x+7,y+22,'sub',4)+T(x+16,y+20,'V ?',{c:'sub',b:1,a:'start'});
+  return [M.beam(142,f,'右邊支承*往上頂*的力。以 A 為轉軸算。',({X,y})=>P.dot(X(0),y,6,'add')+P.dim(X(0),y+36,X(2),y+36,'2 m',{c:'add'})+M.up(X(6),y,'?')),
+   M.beam(142,f,'左邊支承*往上頂*的力。',({X,y})=>M.up(X(6),y,'4','add')+M.up(X(0),y,P.sb('R','A')+' ?')),
+   M.beam(142,{...f,cut:1.2},'在 A 和集中力之間*切開*，只看左半段。切口要出多少力，左半段才不會動？',({X,y})=>M.up(X(0),y,'8 kN','add')+V(X(1.2),y)),
+   M.beam(142,{...f,cut:3.4},'改在集中力的右邊*切開*。左半段現在多了 ~往下的 12 kN~。',({X,y})=>M.up(X(0),y,'8 kN','add')+M.down(X(2),y,'')+V(X(3.4),y)),
+   M.beam(142,{...f,cut:2},'彎矩最大的位置在集中力底下。切開看左半段，*切口的彎矩*＝~反力 × 距離~。',({X,y})=>M.up(X(0),y,'8 kN','add')+P.dim(X(0),y-18,X(2)-5,y-18,'力臂 2 m',{c:'add',off:-7})+P.turn(X(2),y,24,-60,70,'sub',4)+T(X(2)+32,y+5,'M ?',{c:'sub',b:1,a:'start'}))]})())(Beam,Pic,Mark),
  steps:[
-  {ask:'R_B 是多少？',unit:'kN',answer:4,d:1,hints:['對 A 取力矩：R_B × 6 = 12 × 2。'],why:'24 ÷ 6 = 4 kN',traps:[{v:8,say:'這是 R_A。對 A 取力矩會先得到 R_B。'}]},
-  {ask:'R_A 是多少？',unit:'kN',answer:8,d:1,hints:['總載重減掉 R_B。'],why:'12 − 4 = 8 kN'},
+  {ask:'R<sub>B</sub> 是多少？',unit:'kN',answer:4,d:1,hints:['對 A 取力矩：R_B × 6 = 12 × 2。'],why:'24 ÷ 6 = 4 kN',traps:[{v:8,say:'這是 R_A。對 A 取力矩會先得到 R_B。'}]},
+  {ask:'R<sub>A</sub> 是多少？',unit:'kN',answer:8,d:1,hints:['總載重減掉 R_B。'],why:'12 − 4 = 8 kN'},
   {ask:'A 到集中力之間的剪力是多少？',unit:'kN',answer:8,d:1,hints:['切一刀看左邊，只有 R_A 一個力。'],why:'左邊只有往上的 8 kN，所以 V = +8'},
   {ask:'集中力右邊的剪力是多少？（注意正負）',unit:'kN',answer:-4,d:1,hints:['V 圖遇到往下的集中力，直接往下跳 12。','8 − 12。'],why:'8 − 12 = −4 kN。到右端再加 R_B = 4，剛好回到 0。'},
   {ask:'最大彎矩是多少？',unit:'kN·m',answer:16,d:1,hints:['V 由正變負的地方就是集中力的位置，M 在這裡最大。','M = 左邊 V 圖的面積 = 8 × 2。'],why:'8 × 2 = 16 kN·m。用右邊檢查：4 × 4 = 16，一樣。'}]},

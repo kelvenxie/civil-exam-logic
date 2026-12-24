@@ -59,6 +59,11 @@ think:[
  {q:'A 點水壓 50 kPa，B 點水壓 30 kPa，水一定從 A 流到 B 嗎？',opts:['一定','不一定，要看總水頭','一定從 B 流到 A'],a:1,why:'還要加上位置水頭。例如靜止的游泳池，池底水壓比較大，但水不會流。'}],
 guide:{prompt:'<b>114 年大地工程第一題。</b>水由上往下流過四層土，a、b 的總水頭是 <b>4 m</b>，出口 f 的總水頭是 0。用 T = 層厚 ÷ (k × A) 求各層水頭損失（層厚用 m、k 用 cm/s、A 用 m²，因為只看比例）。',
  fig:{h:284,aria:'114 年大地工程第一題的四層土',draw:W=>tower(W)},doneFig:{h:284,aria:'各層水頭損失與總水頭',draw:W=>tower(W,loss)},
+ // 每一步的標示圖（橘色＝這一步要找的），順序和 steps 相同
+ figs:(({T,Ln,arrow,num},P,M)=>(()=>{
+  // on＝要強調的土層；o.dot＝標 d 點、o.q＝流量、o.loss＝標水頭損失
+  const tw=(cap,on,o={})=>M.fig(212,cap,W=>{const x=W/2-10,w=[62,44,96,76],hs=[28,20,40,48],nm='bcdef';let y=36,g=P.box(x-34,10,68,26,{f:'add',o:.28,s:'add'})+T(x+44,27,'總水頭 4 m',{c:'add',b:1,z:12,a:'start'});hs.forEach((h,i)=>{const hit=on.includes(i);g+=P.box(x-w[i]/2,y,w[i],h,{f:hit?'sub':'mut',o:hit?.45:.1,s:hit?'sub':'mut'})+T(x,y+h/2+5,'ABCD'[i],{b:1,c:hit?'ink':'mut'})+(o.dot&&i===2?'':T(x-60,y+4,nm[i],{c:'mut',b:1,a:'end'}))+(hit&&o.t?T(x+56,y+h/2+5,o.t,{c:'sub',b:1,a:'start'}):'')+(hit&&o.loss?arrow(x+58,y-2,x+58,y+h+2,'sub',3)+T(x+68,y+h/2+5,'損失 ?',{c:'sub',b:1,a:'start'}):'');y+=h;if(i===1&&o.dot)g+=P.dot(x-22,y,6,'sub')+T(x-60,y+4,'d',{c:'sub',b:1,a:'end',z:16})});return g+T(x-60,y+4,'f',{c:'mut',b:1,a:'end'})+arrow(x,y+4,x,y+30,o.q?'sub':'add',4)+(o.q?T(x+12,y+24,'每秒流出多少 ?',{c:'sub',b:1,a:'start'}):'')});
+  return [tw('T 代表*這一層有多難流過*：越厚、越窄、k 越小，T 越大。',[0],{t:'T ?'}),tw('*四層*是串聯的，難流的程度直接相加。',[0,1,2,3]),tw('水流過 *A 層*會用掉一部分水頭，比例跟 T 一樣。',[0],{loss:1}),tw('換成 *B 層*用掉多少水頭。',[1],{loss:1}),tw('從最上面的 ~4 m~ 開始，扣掉 A、B 兩層的損失，就是 *d 點*剩下的水頭。',[],{dot:1}),tw('每一層流過的水量都一樣，所以隨便挑一層，就能算出*流量*。',[],{q:1})]})())(Beam,Pic,Mark),
  steps:[
   {ask:'土層 A 的 T 是多少？',unit:'',answer:5,d:2,hints:['1 ÷ (1.0 × 0.2)。'],why:'1 ÷ 0.2 = 5'},
   {ask:'四層的 T 加起來是多少？',unit:'',answer:18.75,d:2,hints:['B = 0.5 ÷ (0.5 × 0.1) = 10。','C = 1.5 ÷ (1.5 × 0.8) = 1.25，D = 2 ÷ (2 × 0.4) = 2.5。'],why:'5 + 10 + 1.25 + 2.5 = 18.75'},

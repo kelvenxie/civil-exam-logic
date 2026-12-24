@@ -40,11 +40,19 @@ think:[
  {q:'為什麼先對 A 點取力矩？',opts:['A 點比較重要','可以讓 R_A 消失，一次只解一個未知數','規定要從左邊開始'],a:1,why:'R_A 通過 A 點，力臂是 0。先對 B 點取力矩也可以，會先解出 R_A。'}],
 guide:{prompt:'簡支梁長 <b>8 m</b>，距 A 端 <b>2 m</b> 有 <b>24 kN</b> 集中力，全長有 <b>3 kN/m</b> 均布載重。求兩端反力。',
  fig:fig({L:8,sup:[0,8],pts:[{P:24,x:2}],udl:[{w:3,a:0,b:8}]},'簡支梁受集中力與均布載重'),
+ // 每一步的標示圖（橘色＝這一步要找的），順序和 steps 相同
+ figs:(({T,Ln,arrow,num},P,M)=>(()=>{
+  const b={L:8,sup:[0,8]},two=(X,y)=>M.down(X(2),y,'24 kN')+M.down(X(4),y,'24 kN');
+  return [M.beam(110,{...b,udl:[{w:3,a:0,b:8}]},'把整排均布載重*加總*成一個力，它會作用在正中間。',({X,y})=>P.box(X(0),y-28,X(8)-X(0),20,{f:'sub',o:.35,s:'sub'})+T(X(4),y+30,'合力 ?',{c:'sub',b:1})),
+   M.beam(152,b,'以 *A 點*為轉軸，每個 ~力 × 到 A 的距離~ 加起來。',({X,y})=>two(X,y)+P.dot(X(0),y,7,'sub')+P.dim(X(0),y+36,X(2),y+36,'2 m',{c:'add'})+P.dim(X(0),y+60,X(4),y+60,'4 m',{c:'add'})),
+   M.beam(152,b,'*R_B* 要把梁頂回來：R_B × 8 m 等於上一步的總力矩。'.replace(/_B/g,'<sub>B</sub>'),({X,y})=>two(X,y)+P.dot(X(0),y,7,'add')+P.dim(X(0),y+42,X(8)-24,y+42,'離 A 8 m',{c:'add'})+M.up(X(8),y,'?')),
+   M.beam(142,b,'往下的力全部由兩個支承分擔，*剩下的就是 R<sub>A</sub>*。',({X,y})=>two(X,y)+M.up(X(8),y,'18','add')+M.up(X(0),y,P.sb('R','A')+' ?')),
+   M.beam(152,b,'換成以 *B 點*為轉軸再算一次，距離要改從 B 量。',({X,y})=>two(X,y)+P.dot(X(8),y,7,'sub')+P.dim(X(4),y+36,X(8),y+36,'4 m',{c:'add'})+P.dim(X(2),y+60,X(8),y+60,'6 m',{c:'add'}))]})())(Beam,Pic,Mark),
  steps:[
   {ask:'均布載重的合力是多少？',unit:'kN',answer:24,d:1,hints:['w × 長度。'],why:'3 × 8 = 24 kN，作用在正中間 4 m 處'},
   {ask:'所有載重對 A 點的力矩總和（順時針）是多少？',unit:'kN·m',answer:144,d:1,hints:['每個力乘上它到 A 的距離，再相加。','24 × 2 + 24 × 4。'],why:'48 + 96 = 144 kN·m',traps:[{v:240,say:'均布載重的合力在 4 m，不是 8 m。'}]},
-  {ask:'R_B 是多少？',unit:'kN',answer:18,d:1,hints:['R_B 的力矩要剛好抵銷 144。','R_B × 8 = 144。'],why:'144 ÷ 8 = 18 kN'},
-  {ask:'R_A 是多少？',unit:'kN',answer:30,d:1,hints:['R_A + R_B = 總載重。','總載重 = 24 + 24 = 48。'],why:'48 − 18 = 30 kN'},
+  {ask:'R<sub>B</sub> 是多少？',unit:'kN',answer:18,d:1,hints:['R_B 的力矩要剛好抵銷 144。','R_B × 8 = 144。'],why:'144 ÷ 8 = 18 kN'},
+  {ask:'R<sub>A</sub> 是多少？',unit:'kN',answer:30,d:1,hints:['R_A + R_B = 總載重。','總載重 = 24 + 24 = 48。'],why:'48 − 18 = 30 kN'},
   {ask:'檢查：所有載重對 B 點的力矩，除以 8 是多少？',unit:'kN',answer:30,d:1,hints:['距離要從 B 量：集中力 6 m、合力 4 m。','(24 × 6 + 24 × 4) ÷ 8。'],why:'240 ÷ 8 = 30 kN，跟 R_A 一樣，答案正確。'}]},
 practice:[
  {name:'簡支梁受集中力',make(r){const L=r.int(5,12),x=r.int(1,L-1),P=r.step(10,100,5),b={L,sup:[0,L],pts:[{P,x}]},RB=P*x/L,RA=P-RB;return{

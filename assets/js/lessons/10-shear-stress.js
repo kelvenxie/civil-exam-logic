@@ -50,6 +50,13 @@ think:[
  {q:'簡支梁受均布載重，哪個斷面的剪應力最大？',opts:['跨度中央','支承旁邊','到處一樣'],a:1,why:'支承旁的剪力 V 最大；跨中 V = 0，那裡是彎曲應力最大。所以箍筋在支承附近要排得比較密。'}],
 guide:{prompt:'矩形斷面 <b>30 × 50 cm</b>，承受剪力 <b>100 kN</b>。求中性軸的剪應力，再用速算公式檢查。',
  fig:{h:240,aria:'30 × 50 矩形斷面',draw:W=>fig(W,rect(30,50),100,0,{ask:true})},
+ // 每一步的標示圖（橘色＝這一步要找的），順序和 steps 相同
+ figs:(({T,Ln,arrow,num},P,M)=>(()=>{
+  const rs=Section.rect(30,50),s=(cap,over,dx=0)=>M.sect(176,rs,cap,o=>over(o)+Ln(o.L-4,o.Y(25),o.R+8,o.Y(25),'add',2.5,'6 4'),{dx}),up=(o,c)=>P.box(o.L,o.Y(50),o.R-o.L,25*o.k,{f:c,o:.4,s:c}),
+   par=(o,k)=>{const x=o.R+30,h=50*o.k;return P.path('M'+Array.from({length:31},(_,i)=>{const z=i/30;return (x+48*4*z*(1-z)).toFixed(1)+' '+(o.Y(50)+h*z).toFixed(1)}).join('L')+'Z',{f:'mut',o:.12,s:'mut'})+(k?Ln(x+32,o.Y(50),x+32,o.Y(0),'add',2.5,'5 4')+T(x+32,o.Y(0)+18,'平均',{c:'add',b:1,z:12}):'')+arrow(x,o.Y(25),x+48,o.Y(25),'sub',4.5)+T(x+54,o.Y(25)+5,k?'1.5 倍':'τ ?',{c:'sub',b:1,a:'start',z:12.5})};
+  return [s('*整個斷面*對 ~中性軸~ 的慣性矩。',o=>o.part(0)),s('~中性軸~以上的*上半塊面積*。',o=>up(o,'sub')),
+   s('Q＝~上半塊面積~ × *它的中心到中性軸的距離*。',o=>up(o,'add')+P.dot(o.cx,o.Y(37.5),5,'sub')+P.dim(o.R+14,o.Y(37.5),o.R+14,o.Y(25),'12.5',{c:'sub'})),
+   s('剪應力在*中性軸*最大，上下緣是 0。',o=>par(o,0),-44),s('矩形斷面的*最大值*，剛好是 ~平均值~ 的 1.5 倍。',o=>par(o,1),-44)]})())(Beam,Pic,Mark),
  steps:[
   {ask:'慣性矩 I 是多少？',unit:'cm⁴',answer:312500,d:0,hints:['bh³ ÷ 12 = 30 × 50³ ÷ 12。'],why:'30 × 125,000 ÷ 12 = 312,500 cm⁴'},
   {ask:'中性軸以上的面積是多少？',unit:'cm²',answer:750,d:0,hints:['上半部：30 × 25。'],why:'30 × 25 = 750 cm²'},

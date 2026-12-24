@@ -22,12 +22,15 @@ else if(!Scheduler.unlocked(Progress.load(),ids,L.id)){
  });
  addEventListener('hashchange',fromHash);
 
+ // 插圖加一句說明
+ const picture=(box,c)=>{figure(box,{...c,aria:c.cap.replace(/<[^>]+>/g,'')});box.append(el('figcaption','',c.cap));return box};
+
  // ① 看懂
  {
   const p=$('p-see'),g=el('div','two'),left=el('div','prose',L.see.replace(/\[\[(\w+)\]\]/g,'<figure class="pic" data-pic="$1"></figure>')),right=el('div','sticky');
   g.append(left,right);p.append(g);demo(right,L.demo);
   // 講解裡的 [[名稱]] 換成插圖
-  left.querySelectorAll('[data-pic]').forEach(f=>{const c=L.pics[f.dataset.pic];figure(f,{...c,aria:c.cap.replace(/<[^>]+>/g,'')});f.append(el('figcaption','',c.cap))});
+  left.querySelectorAll('[data-pic]').forEach(f=>picture(f,L.pics[f.dataset.pic]));
   L.think.forEach((t,i)=>{
    const f=el('fieldset','think',`<legend>想一想：${t.q}</legend>`),out=el('p','msg');out.setAttribute('aria-live','polite');
    t.opts.forEach((o,j)=>{const b=el('button','opt',o);b.type='button';
@@ -55,6 +58,9 @@ else if(!Scheduler.unlocked(Progress.load(),ids,L.id)){
     row.append(button('btn',L.essay?'開始自己答':'開始自己算',()=>go('practice')),...nav(i));end.append(row);right.append(end);return;
    }
    const s=L.guide.steps[i],label=`<b>第 ${i+1} 步</b>　${s.ask}`,f=s.kind?essayField(s,label):field({...s,label}),form=el('form','panel step'),row=el('div','actions'),hint=el('ol','hints');
+   // 這一步在問圖上的哪裡：放在題目和輸入框中間
+   const pic=L.guide.figs?.[i];
+   if(pic)f.box.firstElementChild.after(picture(el('figure','pic'),pic));
    form.noValidate=true;hint.setAttribute('aria-live','polite');hint.setAttribute('aria-label','提示');
    const ok=el('button','btn',s.kind==='recall'?'寫好了，對照要點':'確認');
    let n=0;

@@ -56,7 +56,14 @@ think:[
  {q:'後視 1.250 m、前視 1.780 m，前面的點比較高還是比較低？',opts:['比較高','比較低','一樣高'],a:1,why:'1.250 − 1.780 = −0.530 m。前視讀數大，表示地面低。'},
  {q:'路線從 1 km 變成 4 km，容許閉合差會變幾倍？',opts:['2 倍','4 倍','不變'],a:0,why:'用 √K 算，√4 = 2。'}],
 guide:{prompt:'<b>109 年工程測量第三題。</b>水準儀視準軸<b>向下偏 30″</b>，視距常數 100。後視上、中、下絲讀數 <b>1.038、0.950、0.862 m</b>；前視 <b>1.260、1.010、0.760 m</b>。求兩點的高程差。',
- fig:{h:190,aria:'前後視距離不同',draw:W=>shot(W,{t:40,pos:.27,dl:'後視',dr:'前視',gr:10,ln:'0.950',rn:'1.010'})},
+ fig:{h:190,aria:'前後視距離不同',draw:W=>shot(W,{t:40,pos:.27,dl:'後視',dr:'前視',gl:8,gr:0,ln:'0.950',rn:'1.010'})},
+ // 每一步的標示圖（橘色＝這一步要找的），順序和 steps 相同
+ figs:(({T,Ln,arrow,num},P,M)=>(()=>{
+  const s=(cap,o,over)=>M.fig(186,cap,W=>{const w=Math.min(W-70,280),x=(W-w)/2;return shot(W,{t:40,pos:.27,gl:8,gr:0,...o})+over({x,c:x+w*.27,r:x+w})}),d=(a,b)=>P.dim(a,170,b,170,'?',{c:'sub'});
+  return [s('*水準儀到後視尺*的距離。視距＝（上絲 − 下絲）× 100。',{},q=>d(q.x,q.c)),s('*水準儀到前視尺*的距離，一樣用上、下絲的差。',{},q=>d(q.c,q.r)),
+   s('視線偏低，讀數比*水平線*少了一小段。後視比較近，少得不多。',{},q=>Ln(q.x,58,q.x,68.8,'sub',7)+T(q.x+12,86,'少了 ?',{c:'sub',b:1,a:'start'})),
+   s('前視比較遠，*偏掉的量*也比較大。',{},q=>Ln(q.r,58,q.r,87.2,'sub',7)+T(q.r-12,104,'少了 ?',{c:'sub',b:1,a:'end'})),
+   s('後視讀數 − 前視讀數，就是*兩點地面的高低差*。',{t:0,bs:'後視',fs:'前視',ln:'後',rn:'前'},q=>Ln(q.x+10,130,q.r,130,'mut',1.2,'4 4')+Ln(q.r-14,130,q.r-14,138,'sub',6)+T(q.r-24,127,'?',{c:'sub',b:1,a:'end',z:15}))]})())(Beam,Pic,Mark),
  steps:[
   {ask:'後視距離是多少？',unit:'m',answer:17.6,d:1,hints:['100 × (1.038 − 0.862)。'],why:'17.6 m'},
   {ask:'前視距離是多少？',unit:'m',answer:50,d:1,hints:['100 × (1.260 − 0.760)。'],why:'50 m，前後差很多，誤差不會抵銷'},
@@ -69,7 +76,7 @@ practice:[
   fields:[1,2,3].map(i=>({label:['','轉點 1','轉點 2','B'][i],unit:'m',answer:h[i],d:3,tol:.0015,traps:[{v:h[i-1]-bs[i-1]+fs[i-1],say:'方向反了，是後視減前視。'}].filter(z=>Math.abs(z.v-h[i])>.005)})),
   solution:[0,1,2].map(i=>`${f3(h[i])} + ${f3(bs[i])} − ${f3(fs[i])} = <b>${f3(h[i+1])} m</b>`).concat(`檢核：Σ後視 − Σ前視 = ${f3(bs.reduce((a,b)=>a+b))} − ${f3(fs.reduce((a,b)=>a+b))} = ${sg(h[3]-H)}，等於 ${f3(h[3])} − ${f3(H)}`)}}},
  {name:'視準軸誤差修正（考題型）',make(r){const e=r.pick([10,15,20,25,30,40]),dn=r.pick([true,false]),a=r.step(.05,.2,.002),b=r.step(.25,.44,.002),[p,q]=r.pick([[a,b],[b,a]]),mb=r.step(.9,1.8,.001),mf=r.step(.9,1.8,.001),k=dn?1:-1,db=200*p,df=200*q,cb=k*db*e/RHO,cf=k*df*e/RHO,h=mb+cb-mf-cf;return{
-  data:{e,k,p,q,mb,mf},prompt:`水準儀視準軸<b>向${dn?'下':'上'}偏 ${e}″</b>，視距常數 100。後視上、中、下絲讀數 <b>${f3(mb+p)}、${f3(mb)}、${f3(mb-p)} m</b>；前視 <b>${f3(mf+q)}、${f3(mf)}、${f3(mf-q)} m</b>。求後視距離、前視距離、修正後的高程差（後視 − 前視）。`,fig:{h:190,aria:'前後視距離不同',draw:W=>shot(W,{t:k*(dn?40:30),pos:db/(db+df),dl:'後視',dr:'前視',gr:10,ln:f3(mb),rn:f3(mf)})},
+  data:{e,k,p,q,mb,mf},prompt:`水準儀視準軸<b>向${dn?'下':'上'}偏 ${e}″</b>，視距常數 100。後視上、中、下絲讀數 <b>${f3(mb+p)}、${f3(mb)}、${f3(mb-p)} m</b>；前視 <b>${f3(mf+q)}、${f3(mf)}、${f3(mf-q)} m</b>。求後視距離、前視距離、修正後的高程差（後視 − 前視）。`,fig:{h:190,aria:'前後視距離不同',draw:W=>shot(W,{t:k*(dn?40:30),pos:db/(db+df),dl:'後視',dr:'前視',gl:mb<mf?8:0,gr:mb<mf?0:10,ln:f3(mb),rn:f3(mf)})},
   fields:[{label:'後視距離',unit:'m',answer:db,d:1},{label:'前視距離',unit:'m',answer:df,d:1},{label:'修正後高程差',unit:'m',answer:h,d:4,tol:.0002,traps:[{v:mb-mf,say:'還沒修正視準軸誤差。'},{v:mb-cb-mf+cf,say:`修正的方向反了。視線偏${dn?'下，讀數要加':'上，讀數要減'}。`}].filter(z=>Math.abs(z.v-h)>.0005)}],
   solution:[`後視距離 = 100 × ${f3(2*p)} = <b>${num(db,1)} m</b>，前視距離 = 100 × ${f3(2*q)} = <b>${num(df,1)} m</b>`,`後視修正 = ${num(db,1)} × ${e} ÷ 206265 = ${Math.abs(cb).toFixed(5)} m，前視修正 = ${Math.abs(cf).toFixed(5)} m`,`視線偏${dn?'下，讀數太小，要加回去':'上，讀數太大，要扣掉'}`,`高程差 = (${f3(mb)} ${dn?'+':'−'} ${Math.abs(cb).toFixed(5)}) − (${f3(mf)} ${dn?'+':'−'} ${Math.abs(cf).toFixed(5)}) = <b>${h.toFixed(4)} m</b>`]}}},
  {name:'閉合差與分攤',make(r){const C=r.pick([10,12,15,20]),L=[r.step(.3,1.5,.1),r.step(.3,1.5,.1),r.step(.3,1.5,.1)],K=+(L[0]+L[1]+L[2]).toFixed(1),al=C*Math.sqrt(K),A=r.step(10,80,.001),d=[0,0,0].map(()=>r.pick([-1,1])*r.step(.3,4,.001)),w=Math.max(3,Math.round(al*r.pick([.3,.45,.6,.75,.9])))*r.pick([-1,1]),B=+(A+d[0]+d[1]+d[2]-w/1000).toFixed(3),c=s=>-w/1000*s/K,h1=A+d[0]+c(L[0]),h2=A+d[0]+d[1]+c(L[0]+L[1]);return{

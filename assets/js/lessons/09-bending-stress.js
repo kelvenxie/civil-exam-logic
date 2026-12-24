@@ -53,6 +53,13 @@ think:[
  {q:'中性軸上的彎曲應力是多少？',opts:['0','最大','平均值'],a:0,why:'y = 0，所以 σ = 0。但剪應力剛好相反，在這裡最大，下一課會講。'}],
 guide:{prompt:'沿用上一課的 T 形斷面（ȳ = <b>23 cm</b>，I = <b>144,333 cm⁴</b>，總高 40 cm），承受正彎矩 <b>50 kN·m</b>。求上下緣應力，<b>拉為正、壓為負</b>。',
  fig:{h:236,aria:'T 形斷面與應力分布',draw:W=>stress(W,tee(40,10,20,30),50,null,{ask:true})},
+ // 每一步的標示圖（橘色＝這一步要找的），順序和 steps 相同
+ figs:(({T,Ln,arrow,num},P,M)=>(()=>{
+  const rs=Section.tee(40,10,20,30),s=(cap,over)=>M.sect(180,rs,cap,o=>Ln(o.L-4,o.Y(23),o.R+66,o.Y(23),'add',2.5,'6 4')+over(o),{dx:-22}),
+   tri=(o,on)=>{const x=o.R+46;return P.poly([[x,o.Y(23)],[x,o.Y(40)],[x-22,o.Y(40)]],{f:on?'sub':'line',o:.45,s:on?'sub':'line'})+P.poly([[x,o.Y(23)],[x,o.Y(0)],[x+30,o.Y(0)]],{f:on?'line':'sub',o:.45,s:on?'line':'sub'})+(on?Ln(o.L,o.Y(40),o.R,o.Y(40),'sub',5)+T(x+6,o.Y(40)+8,'壓 ?',{c:'sub',b:1,a:'start'}):Ln(o.cx-10*o.k,o.Y(0),o.cx+10*o.k,o.Y(0),'sub',5)+T(x+4,o.Y(0)+18,'拉 ?',{c:'sub',b:1}))};
+  return [s('~中性軸~到*最底邊*的距離。',o=>P.dim(o.R+14,o.Y(0),o.R+14,o.Y(23),'?',{c:'sub'})),s('~中性軸~到*最頂邊*的距離。',o=>P.dim(o.R+14,o.Y(23),o.R+14,o.Y(40),'?',{c:'sub'})),
+   s('斷面模數是把 I 和 ~距離~ 合成一個數字，這裡算的是*下緣*。',o=>Ln(o.cx-10*o.k,o.Y(0),o.cx+10*o.k,o.Y(0),'sub',5)+P.dim(o.R+14,o.Y(0),o.R+14,o.Y(23),'23 cm',{c:'add'})),
+   s('*最底邊*受拉，離 ~中性軸~ 越遠應力越大。',o=>tri(o,0)),s('*最頂邊*受壓，所以要填負值。',o=>tri(o,1))]})())(Beam,Pic,Mark),
  steps:[
   {ask:'下緣到中性軸的距離是多少？',unit:'cm',answer:23,d:1,hints:['ȳ 就是從底部量到形心。'],why:'下緣到形心就是 ȳ = 23 cm'},
   {ask:'上緣到中性軸的距離是多少？',unit:'cm',answer:17,d:1,hints:['總高減掉 ȳ。'],why:'40 − 23 = 17 cm'},

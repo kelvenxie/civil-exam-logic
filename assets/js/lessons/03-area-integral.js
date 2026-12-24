@@ -21,6 +21,8 @@ const trap=(W,w1,w2,L,cg)=>{
  if(cg!=null)g+=arrow(X(cg),20,X(cg),y0-2,'add',4)+T(X(cg),16,'合力',{c:'add',b:1});
  return g;
 };
+// 題目用的圖：曲線底下從 p 到 q 的面積
+const under=(W,f,p,q)=>{const e=q+.6,w=Math.min(W-80,280),x0=(W-w)/2,X=x=>x0+w*x/e,Y=y=>140-112*y/f(e),pt=(a,b)=>Array.from({length:41},(_,i)=>{const x=a+(b-a)*i/40;return X(x)+' '+Y(f(x))}).join('L');return Pic.path(`M${X(p)} 140L${pt(p,q)}L${X(q)} 140Z`,{f:'sub',o:.32,s:'sub'})+Pic.path('M'+pt(0,e),{s:'ink',w:2.5})+Ln(x0,140,x0+w,140,'ink',1.5)+T(x0+w+8,144,'x',{c:'mut',z:12,a:'start'})+[p,q].map(v=>T(X(v),160,`${v}`,{b:1,z:12.5})).join('')+T(X((p+q)/2),180,'塗色面積 ?',{c:'sub',b:1})};
 Lessons.add({
 id:'03-area-integral',no:3,unit:'力學的地基',title:'面積與積分',goal:'能算出一段分布載重的總重，也知道它作用在哪個位置。',mins:50,
 see:`
@@ -55,6 +57,14 @@ think:[
  {q:'三角形載重左端 0、右端最大，合力靠近哪一端？',opts:['左端','正中間','右端'],a:2,why:'右邊比較重，合力就偏向右邊，距離右端 ⅓ 全長。'}],
 guide:{prompt:'某梁的剪力 <b>V = 16 − 4x</b>（kN）。求 x 從 0 到 3 m 這段剪力圖的面積，分別用幾何和積分算一次。',
  fig:{h:176,aria:'剪力從 16 線性降到 4 的梯形面積',draw:W=>{const X=scale(W,4),Y=v=>140-110*v/16;return `<path d="M${X(0)} 140L${X(0)} ${Y(16)}L${X(3)} ${Y(4)}L${X(3)} 140Z" fill="var(--add)" fill-opacity=".28"/>`+Ln(X(0),Y(16),X(4),140,'ink',2.5)+Ln(X(0),140,X(4),140,'ink',1.5)+T(X(0),160,'0',{c:'mut'})+T(X(3),160,'3 m',{c:'mut'})+T(X(0)+8,20,'V = 16 − 4x',{c:'mut',a:'start'})}},
+ // 每一步的標示圖（橘色＝這一步要找的），順序和 steps 相同
+ figs:(({T,Ln,arrow,num},P,M)=>(()=>{
+  const v=(cap,over)=>M.fig(156,cap,W=>{const w=Math.min(W-90,270),x0=(W-w)/2+6,X=x=>x0+w*x/4,Y=q=>124-96*q/16;return over(X,Y)+Ln(X(0),Y(16),X(4),124,'ink',2.5)+Ln(X(0),124,X(4),124,'ink',1.5)+T(X(4)+4,142,'x',{c:'mut',z:12})+T(X(0),142,'0',{c:'mut',z:12})+T(X(3),142,'3 m',{c:'mut',z:12})});
+  const trap=(X,Y,c)=>P.poly([[X(0),124],[X(0),Y(16)],[X(3),Y(4)],[X(3),124]],{f:c,o:.3,s:c}),h=(X,Y,x,q,t,s)=>Ln(X(x),124,X(x),Y(q),'sub',6)+T(X(x)+s*10,(124+Y(q))/2+5,t,{c:'sub',b:1,a:s>0?'start':'end'});
+  return [v('剪力圖最左邊的*高度*。',(X,Y)=>h(X,Y,0,16,'V ?',1)),v('剪力圖在 x = 3 m 的*高度*。',(X,Y)=>h(X,Y,3,4,'V ?',-1)),
+   v('*橘色梯形*躺著看：~上底、下底~是兩邊的高度，~高~是 3 m。',(X,Y)=>trap(X,Y,'sub')+T(X(0)-8,(124+Y(16))/2,'16',{c:'add',b:1,a:'end'})+T(X(3)-7,Y(2)+4,'4',{c:'add',b:1,a:'end'})+T(X(1.3),104,'面積 ?',{c:'sub',b:1})),
+   v('代入 x = 3，算的是*從 0 累積到 3* 的面積，跟梯形是同一塊。',(X,Y)=>trap(X,Y,'sub')+arrow(X(0)+4,108,X(3)-4,108,'sub',3)),
+   v('從 0 累積到 0，只剩*一條線*，沒有寬度。',(X,Y)=>trap(X,Y,'line')+Ln(X(0),124,X(0),Y(16),'sub',4))]})())(Beam,Pic,Mark),
  steps:[
   {ask:'x = 0 時，V 是多少？',unit:'kN',answer:16,d:1,hints:['把 0 代入 16 − 4x。'],why:'16 − 0 = 16 kN'},
   {ask:'x = 3 時，V 是多少？',unit:'kN',answer:4,d:1,hints:['16 − 4 × 3。'],why:'16 − 12 = 4 kN'},
@@ -64,6 +74,7 @@ guide:{prompt:'某梁的剪力 <b>V = 16 − 4x</b>（kN）。求 x 從 0 到 3 
 practice:[
  {name:'定積分',make(r){const a=3*r.int(1,3),b=2*r.int(1,5),c=r.int(1,8),p=r.int(0,2),q=p+r.int(1,3),F=x=>a/3*x**3+b/2*x*x+c*x,s=F(q)-F(p);return{
   data:{a,b,c,p,q},prompt:`求 f(x) = ${a}x² + ${b}x + ${c} 從 x = <b>${p}</b> 到 x = <b>${q}</b> 的積分。`,
+  fig:{h:188,aria:'曲線底下的面積',draw:W=>under(W,x=>a*x*x+b*x+c,p,q)},
   fields:[{label:'積分值',unit:'',answer:s,d:1,traps:[...(p?[{v:F(q),say:'還要減掉下限代入的值。'}]:[]),{v:2*a*q+b-(2*a*p+b),say:'你用了微分。積分是次方加 1，再除以新的次方。'}]}],
   solution:[`F(x) = ${a/3===1?'':a/3}x³ + ${b/2===1?'':b/2}x² + ${c}x`,`F(${q}) = ${num(F(q))}，F(${p}) = ${num(F(p))}`,`積分 = ${num(F(q))} − ${num(F(p))} = <b>${num(s)}</b>`]}}},
  {name:'三角形分布載重',make(r){const w=r.step(4,24,2),L=r.pick([3,4.5,6,7.5,9]),right=r.pick([0,1]),W=w*L/2,x=right?2*L/3:L/3,fig=cg=>({h:188,aria:'三角形分布載重',draw:v=>trap(v,right?0:w,right?w:0,L,cg)});return{

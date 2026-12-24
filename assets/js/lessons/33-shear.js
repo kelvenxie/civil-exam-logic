@@ -53,6 +53,15 @@ think:[
  {q:'為什麼間距不能超過 d/2？',opts:['省鋼筋','保證每條斜裂縫至少被箍筋切到','方便施工'],a:1,why:'間距太大，45° 的裂縫可能從兩組箍筋中間穿過，等於沒有箍筋。'}],
 guide:{prompt:'梁的淨跨度 <b>8 m</b>，受均布設計載重 w<sub>u</sub> = <b>8 tf/m</b>。b<sub>w</sub> = <b>30 cm</b>、d = <b>54 cm</b>、f′<sub>c</sub> = <b>280</b>、f<sub>yt</sub> = <b>4200 kgf/cm²</b>。用 <b>D10 雙肢</b>箍筋（A<sub>v</sub> = <b>1.42 cm²</b>）。',
  fig:{h:164,aria:'左半邊的剪力圖',draw:W=>vd(W,{V:32,L:4,d:.54,w:8,tV:'?',tVd:'?'})},doneFig:{h:158,aria:'箍筋配置',draw:W=>side(W,{s:22,tb:'14 cm',td:'54'})},
+ // 每一步的標示圖（橘色＝這一步要找的），順序和 steps 相同
+ figs:(({T,Ln,arrow,num},P,M)=>(()=>{
+  const v=(cap,o,over)=>M.fig(164,cap,W=>{const w=Math.min(W-70,280),x=(W-w)/2+20;return vd(W,{V:32,L:4,d:.54,w:8,tVd:' ',...o})+over({X:m=>x+w*m/4,Y:q=>132-q*92/32})}),
+   b=(cap,o,over)=>M.fig(158,cap,W=>{const w=Math.min(W-60,300),x=(W-w)/2+14;return side(W,{s:26,td:'54',...o})+over(x,w)});
+  return [v('剪力圖最左邊，也就是*支承面*的高度。均布載重的一半由這邊扛。',{tV:'?'},q=>Ln(q.X(0),132,q.X(0),q.Y(32),'sub',6)),
+   v('臨界斷面離支承 ~d = 0.54 m~，剪力已經*降了一點*。',{tV:'32'},q=>Ln(q.X(.54),132,q.X(.54),q.Y(27.68),'sub',5)+T(q.X(.54)+10,q.Y(27.68)-2,'?',{c:'sub',b:1,a:'start',z:16})),
+   b('剪力會讓梁斜著裂開。*混凝土本身*能擋住多少？',{crack:true},(x,w)=>P.box(x,30,w,84,{f:'sub',o:.22,s:'none'})+T(x+w/2,134,P.sb('V','c')+' ?',{c:'sub',b:1})),
+   b('不夠的部分，由*穿過斜裂縫的箍筋*拉住。',{crack:true},(x,w)=>Array.from({length:13},(_,i)=>x+8+i*26).filter(p=>p>x+w/2-34&&p<x+w/2+46).map(p=>Ln(p,37,p,107,'sub',5)).join('')),
+   b('箍筋*隔多遠放一支*？越密，穿過裂縫的支數越多。',{tb:' '},(x)=>P.dim(x+34,126,x+60,126,'s ?',{c:'sub'}))]})())(Beam,Pic,Mark),
  steps:[
   {ask:'支承面的剪力是多少？',unit:'tf',answer:32,d:1,hints:['8 × 8 ÷ 2。'],why:'32 tf'},
   {ask:'離支承面 d 處的 V<sub>u</sub> 是多少？',unit:'tf',answer:27.68,d:1,hints:['每公尺少 8 tf，走了 0.54 m。'],why:'32 − 8 × 0.54 = 27.7 tf'},

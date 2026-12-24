@@ -88,6 +88,7 @@ main.learn{padding-top:28px;padding-bottom:56px}
 
 /* 講解插圖 */
 .pic{margin:6px 0 18px;padding:12px 10px 10px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg)}
+.step .pic{margin:10px 0 14px;padding:0;border:0}
 .pic .fig{margin:0}.pic figcaption{margin-top:6px;font-size:15px;line-height:1.55;color:var(--mut)}
 
 /* 申論題：排順序、挑要點、默寫、考古題計時 */
