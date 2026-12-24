@@ -1,15 +1,15 @@
-/* 課程頁：看懂 → 跟著做 → 自己算 */
+/* 課程頁：看懂 → 跟著做 → 自己算（申論課是自己答） */
 {
-const {$,el,figure,demo,field,question,storageNote}=UI,main=$('main'),ids=Lessons.ids();
+const {$,el,figure,demo,field,essayField,HOW,question,exam,storageNote}=UI,main=$('main');
 const L=Lessons.get(new URLSearchParams(location.search).get('id'))??null;
-const after=L&&Lessons.all[ids.indexOf(L.id)+1];
+const ids=L?Lessons.track(L.id):[],near=d=>Lessons.get(ids[ids.indexOf(L.id)+d]),after=L&&near(1);
 if(!L)main.innerHTML='<h1>找不到這一課</h1><p><a href="index.html">回學習地圖選一課</a></p>';
 else if(!Scheduler.unlocked(Progress.load(),ids,L.id)){
- const prev=Lessons.all[ids.indexOf(L.id)-1];
+ const prev=near(-1);
  main.innerHTML=`<h1>${L.title}</h1><p>這一課還沒開放。先在「${prev.title}」連續答對 3 題就會解鎖。</p><p><a class="btn" href="lesson.html?id=${prev.id}#practice">去練「${prev.title}」</a></p>`;
 }else{
  document.title=`${L.title}｜土木技師學習`;
- const TABS=[['see','看懂'],['guide','跟著做'],['practice','自己算']];
+ const TABS=[['see','看懂'],['guide','跟著做'],['practice',L.essay?'自己答':'自己算']];
  main.innerHTML=`<span class="tag">第 ${L.no} 課</span><h1>${L.title}</h1><p class="goal">${L.goal}</p>${storageNote()}
   <div class="tabs" role="tablist" aria-label="學習步驟">${TABS.map(([k,t])=>`<button role="tab" id="tab-${k}" aria-controls="p-${k}">${t}</button>`).join('')}</div>
   ${TABS.map(([k])=>`<section id="p-${k}" role="tabpanel" aria-labelledby="tab-${k}"></section>`).join('')}`;
@@ -43,18 +43,18 @@ else if(!Scheduler.unlocked(Progress.load(),ids,L.id)){
   const step=i=>{
    if(i>=L.guide.steps.length){
     Progress.update(s=>Scheduler.stepsDone(s,L.id));
-    const end=el('div','solution','<h3>這題完成了</h3><p>接下來換你自己算。數字每次都不同，準備好紙筆和計算機。</p>');
+    const end=el('div','solution',`<h3>這題完成了</h3><p>${L.essay?'接下來換你自己答。不看課文，先想再點。':'接下來換你自己算。數字每次都不同，準備好紙筆和計算機。'}</p>`);
     if(L.guide.doneFig)figure(end,L.guide.doneFig);
-    const b=el('button','btn','開始自己算');b.type='button';b.addEventListener('click',()=>go('practice'));end.append(b);right.append(end);return;
+    const b=el('button','btn',L.essay?'開始自己答':'開始自己算');b.type='button';b.addEventListener('click',()=>go('practice'));end.append(b);right.append(end);return;
    }
-   const s=L.guide.steps[i],f=field({...s,label:`<b>第 ${i+1} 步</b>　${s.ask}`}),form=el('form','panel step'),row=el('div','actions'),hint=el('p','hint');
+   const s=L.guide.steps[i],label=`<b>第 ${i+1} 步</b>　${s.ask}`,f=s.kind?essayField(s,label):field({...s,label}),form=el('form','panel step'),row=el('div','actions'),hint=el('p','hint');
    form.noValidate=true;hint.setAttribute('aria-live','polite');
-   const ok=el('button','btn','確認'),h=el('button','btn ghost','給我提示');h.type='button';row.append(ok,h);form.append(f.box,row,hint);right.append(form);
+   const ok=el('button','btn',s.kind==='recall'?'寫好了，對照要點':'確認'),h=el('button','btn ghost','給我提示');h.type='button';row.append(ok,h);form.append(f.box,row,hint);right.append(form);
    let n=0;
-   const done=()=>{f.lock();row.remove();hint.className='why';hint.textContent=s.why;step(i+1);right.lastElementChild.querySelector('input')?.focus({preventScroll:true});right.lastElementChild.scrollIntoView({block:'nearest'})};
-   const more=()=>{if(n<s.hints.length){hint.textContent=`提示：${s.hints[n++]}`;if(n===s.hints.length)h.textContent='直接看這一步'}else{f.input.value=Beam.num(s.answer,s.d);f.grade();done()}};
+   const done=()=>{f.lock();row.remove();hint.className='why';hint.textContent=s.why;step(i+1);right.lastElementChild.querySelector('input,textarea,.choice')?.focus({preventScroll:true});right.lastElementChild.scrollIntoView({block:'nearest'})};
+   const more=()=>{if(n<s.hints.length){hint.textContent=`提示：${s.hints[n++]}`;if(n===s.hints.length)h.textContent='直接看這一步'}else{f.reveal();done()}};
    h.addEventListener('click',more);
-   form.addEventListener('submit',e=>{e.preventDefault();const r=f.grade();if(r==='ok')done();else if(r==='no'&&n===0)more()});
+   form.addEventListener('submit',e=>{e.preventDefault();const r=f.grade();if(r==='wait'){ok.textContent='對完了';h.hidden=true}else if(r==='ok'||r==='end')done();else if(r==='no'&&n===0)more()});
   };
   step(0);
  }
@@ -63,16 +63,17 @@ else if(!Scheduler.unlocked(Progress.load(),ids,L.id)){
   const p=$('p-practice'),head=el('div','streak'),area=el('div');p.append(head,area);
   const status=()=>{
    const s=Scheduler.lesson(Progress.load(),L.id),n=Math.min(s.streak,Scheduler.PASS);
-   head.innerHTML=`<p><span class="dots" aria-hidden="true">${[0,1,2].map(i=>`<i class="${i<n?'on':''}"></i>`).join('')}</span>連續答對 <b>${n}</b> / 3</p><p class="note">${s.passed?`已過關（${s.passed}）。${after?'可以繼續練習，或前往下一課。':'目前的課程全部完成。'}`:'三種題型各對一次就過關。答錯會重新累計，但數字會換新。'}</p>${s.passed&&after?`<p class="onward"><a class="btn" href="lesson.html?id=${after.id}">第 ${after.no} 課：${after.title}</a></p>`:''}`;
+   head.innerHTML=`<p><span class="dots" aria-hidden="true">${[0,1,2].map(i=>`<i class="${i<n?'on':''}"></i>`).join('')}</span>連續答對 <b>${n}</b> / 3</p><p class="note">${s.passed?`已過關（${s.passed}）。${after?'可以繼續練習，或前往下一課。':'這條學習線目前的課都完成了。'}`:'三種題型各對一次就過關。答錯會重新累計，但題目會換新。'}</p>${s.passed&&after?`<p class="onward"><a class="btn" href="lesson.html?id=${after.id}">第 ${after.no} 課：${after.title}</a></p>`:''}`;
   };
   const ask=()=>{
    area.replaceChildren();
-   const cur=Scheduler.current(Progress.load(),L.id,L.practice.length),t=L.practice[cur.gen];
-   question(area,t.make(Rand.make(cur.seed)),{title:`${t.name}　先在紙上算完，再填答案`,
+   const cur=Scheduler.current(Progress.load(),L.id,L.practice.length),t=L.practice[cur.gen],q=t.make(Rand.make(cur.seed));
+   question(area,q,{title:`${t.name}　${HOW[q.kind]??'先在紙上算完，再填答案'}`,
     onFirst:ok=>{Progress.update(s=>Scheduler.answer(s,L.id,cur,ok,Scheduler.dayStr()));status()},
-    next:{label:'下一題',go:()=>{ask();p.scrollIntoView({block:'start'});area.querySelector('input').focus({preventScroll:true})}}});
+    next:{label:'下一題',go:()=>{ask();p.scrollIntoView({block:'start'});area.querySelector('input,textarea,.choice').focus({preventScroll:true})}}});
   };
   status();ask();
+  if(L.exam)exam(p,L.exam,L.id);
  }
  fromHash();
 }

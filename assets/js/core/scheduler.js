@@ -38,7 +38,7 @@ function review(st,item,ok,today){
 }
 const stepsDone=(st,id)=>({...st,lessons:{...st.lessons,[id]:{...lesson(st,id),steps:true}}});
 const due=(st,today)=>st.wrong.filter(w=>w.due<=today).sort((a,b)=>a.due<b.due?-1:a.due>b.due?1:0);
-// 第一課永遠開放；之後要前一課過關
+// ids＝同一條學習線的課（Lessons.track）。第一課永遠開放；之後要前一課過關
 const unlocked=(st,ids,id)=>{const i=ids.indexOf(id);return i===0||(i>0&&!!lesson(st,ids[i-1]).passed)};
 const nextLesson=(st,ids)=>ids.find(id=>!lesson(st,id).passed)??null;
 

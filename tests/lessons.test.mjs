@@ -370,7 +370,7 @@ test('boot.js 的清單、課程檔和登記的課程一致',()=>{
  assert.deepEqual([...lessonFiles].sort(),disk);assert.deepEqual(Lessons.ids(),lessonFiles);
  Lessons.all.forEach((l,i)=>{assert.equal(l.no,i+1);assert.equal(l.practice.length,3,'要剛好 3 種題型，連續 3 題才會每種各一次')});
 });
-for(const l of Lessons.all){
+for(const l of Lessons.all.filter(l=>!l.essay)){
  l.practice.forEach((g,gi)=>test(`${l.title}／${g.name}：${N} 題驗算`,()=>{
   const seen=new Set();
   for(let i=0;i<N;i++){
@@ -459,7 +459,7 @@ test('逐步例題：答案獨立重算',()=>{
  for(const U of [30,50,60,70,90]){const T=root0(x=>uT(x)-U,0,3);let s=0;for(let m=0;m<200;m++){const M=Math.PI*(2*m+1)/2;s+=2/M/M*Math.exp(-M*M*T)}close(100*(1-s),U,.015*U,`壓密度 ${U}%`)}
  // 第 21 課講解的 114 年第三題：P 相同、每段 4 m 時，C 不轉、固定端彎矩都是 2P
  const e3=frameFE({n:{A:[0,0],B:[4,0],E:[12,0],C:[4,4],D:[12,4]},m:['AB','BE','BC','CD'],fix:{A:'l',E:'r',D:'r'},hinge:['B'],P:{CD:10,BE:10}});close(e3.M('AB'),-20,.05,'第三題 AB');close(e3.M('DC'),20,.05,'第三題 DC');close(e3.M('EB'),20,.05,'第三題 EB');
- for(const l of Lessons.all)l.guide.steps.forEach((s,i)=>{close(s.answer,want[l.id][i],s.tol?s.tol/2:Math.max(.006,Math.abs(want[l.id][i])*2e-3),`${l.id} 第 ${i+1} 步`);for(const t of s.traps??[])assert.equal(Grader.grade(String(t.v),s).state,'no')});
+ for(const l of Lessons.all.filter(l=>!l.essay))l.guide.steps.forEach((s,i)=>{close(s.answer,want[l.id][i],s.tol?s.tol/2:Math.max(.006,Math.abs(want[l.id][i])*2e-3),`${l.id} 第 ${i+1} 步`);for(const t of s.traps??[])assert.equal(Grader.grade(String(t.v),s).state,'no')});
 });
 test('鋼結構：斷面性質與挫屈公式對照理論和考題數值',()=>{
  const near=(a,b,p,m)=>close(a,b,Math.abs(b)*p,m),q=Steel.hsec({d:43.4,b:29.9,tw:1,tf:1.5});
