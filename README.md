@@ -62,6 +62,7 @@ civil-exam-logic/
 │   └── review.html       # 錯題複習
 ├── subjects/             # 六科觀念圖解，每科一頁（01～06）
 ├── assets/
+│   ├── icons/            # 網站圖示：icon.svg 是原稿，兩張 PNG 由它轉出，改圖時要一起換
 │   ├── css/
 │   │   ├── base.css      # 全站樣式與顏色變數
 │   │   └── learn.css     # 學習功能樣式

@@ -1,5 +1,5 @@
 /* 批改與排程規則 */
-import test from 'node:test';import assert from 'node:assert/strict';
+import test from 'node:test';import fs from 'node:fs';import assert from 'node:assert/strict';
 import './helpers.mjs';
 const {Grader,Scheduler:S,Lessons}=globalThis;
 test('數字解析',()=>{
@@ -38,4 +38,9 @@ test('匯入清理：壞資料不進來，好資料原樣保留',()=>{
  for(const x of [null,[],{},{v:2,lessons:{},wrong:[]},{v:1,lessons:null,wrong:[]},{v:1,lessons:{},wrong:{}}])assert.equal(S.clean(x,n),null);
  const d=S.clean({v:1,salt:'x',lessons:{__proto__x:{},[id]:{turn:-3,passed:'<img>'}},wrong:[{lesson:'nope',gen:0,due:'2027-01-01'},{lesson:id,gen:9,due:'2027-01-01'},null]},n);
  assert.equal(d.lessons[id].turn,0);assert.equal(d.lessons[id].passed,null);assert.equal(d.wrong.length,0);
+});
+test('每一頁都掛上網站圖示，而且檔案存在',()=>{
+ const root=new URL('../',import.meta.url),pages=['','learn/','subjects/'].flatMap(d=>fs.readdirSync(new URL(d||'.',root)).filter(n=>n.endsWith('.html')).map(n=>d+n));assert.equal(pages.length,10);
+ for(const p of pages){const at=new URL(p,root),links=[...fs.readFileSync(at,'utf8').matchAll(/<link rel="(icon|apple-touch-icon)" href="([^"]+)"/g)];
+  assert.deepEqual(links.map(m=>m[1]),['icon','icon','apple-touch-icon'],p);for(const m of links)assert.ok(fs.existsSync(new URL(m[2],at)),`${p} 找不到 ${m[2]}`)}
 });

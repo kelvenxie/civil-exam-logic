@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+<!-- 「土」立在力學圖的地面記號（固定支承）上。筆畫都對齊 2 格，縮到 16 px 才不會糊 -->
+<rect width="32" height="32" rx="7" fill="#eef2ff"/>
+<path fill="#1240e0" d="M14 4h4v6h8v4h-8v6h10v4H4v-4h10v-6H6v-4h8z"/>
+<path fill="#c2410c" d="M8 24h4l-3 4H5zM16 24h4l-3 4h-4zM24 24h4l-3 4h-4z"/>
+</svg>
