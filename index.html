@@ -4,46 +4,19 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>土木技師六科的加減邏輯</title>
-<meta name="claude:search" content="互動式圖解網頁，把土木技師考試六個科目的公式拆成「減（Δ）」和「加（Σ）」兩個基本動作。讀者可以拖動滑桿，看切片怎麼從加總變成積分、簡支梁的剪力和彎矩怎麼累積、土壤應力怎麼逐層疊加、水準測量的閉合差，以及混凝土成熟度和 S 曲線。介面像工程資料表，以鈷藍和橘色區分加與減。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Noto+Sans+TC:wght@400;500;700;900&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
-<style>
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0a0d18);--ink:light-dark(#0b0d14,#e8ecff);--mut:light-dark(#4a5068,#a9b0cc);--pale:light-dark(#eef2ff,#141a33);--line:light-dark(#c9d2f0,#2a3358);--add:light-dark(#1240e0,#7d97ff);--sub:light-dark(#c2410c,#ff8a3d);--strip:#1240e0}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
-*{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 Inter,'Noto Sans TC',sans-serif;overflow-x:clip}
-h1,h2,h3{font-family:'Space Grotesk','Noto Sans TC',sans-serif;line-height:1.15;margin:0}
-.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
-b.a{color:var(--add)}b.s{color:var(--sub)}
-input[type=range]{width:100%;accent-color:var(--add);height:44px}
-input[type=number]{font:16px Inter,sans-serif;padding:8px 10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);border-radius:6px;width:100%}
-:focus-visible{outline:3px solid var(--sub);outline-offset:2px}
-.scroll{overflow-x:auto}html{scroll-padding-top:72px;scroll-behavior:smooth}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
-</style>
+<link rel="stylesheet" href="assets/css/base.css">
 </head>
 <body>
 
-<style>
-.top{background:var(--strip);color:#fff}
-.top .wrap{padding-top:28px;padding-bottom:28px;display:flex;flex-wrap:wrap;gap:12px 32px;align-items:flex-end;justify-content:space-between}
-.top h1{font-size:clamp(30px,4.6vw,50px);font-weight:700}
-.top p{margin:6px 0 0;font-size:16px;opacity:.92;max-width:60ch}
-.hero{background:var(--pale)}
-.hero .wrap{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:28px;padding-top:28px;padding-bottom:32px;align-items:start}
-.panel{background:var(--bg);border:1.5px solid var(--line);border-radius:10px;padding:18px}
-.read{display:flex;flex-wrap:wrap;gap:10px 24px;font-family:'Space Grotesk',sans-serif;font-size:15px;margin-top:4px}
-.read span b{font-size:22px}
-.hero h2{font-size:28px;margin-bottom:10px}
-.hero ol{margin:10px 0 0;padding-left:1.3em}.hero li{margin-bottom:8px}
-svg{display:block;width:100%}
-svg text{font-family:Inter,'Noto Sans TC',sans-serif}
-</style>
+<!-- 標題 -->
 <header class="top"><div class="wrap">
 <div><h1>土木技師六科，底層只有「加」和「減」</h1>
 <p>每個嚇人的符號，翻成白話都是「差多少」或「全部加起來」。拖動滑桿，親手看它們怎麼運作。</p></div>
 </div></header>
 
+<!-- 切片機：示範 Σ 怎麼變成 ∫ -->
 <section class="hero"><div class="wrap">
 <div class="panel">
 <svg id="h-svg" height="270" role="img" aria-label="曲線下方被切成長條，長條面積加總接近曲線下的面積"></svg>
@@ -64,20 +37,7 @@ svg text{font-family:Inter,'Noto Sans TC',sans-serif}
 </div>
 </div></section>
 
-<style>
-.dict{padding:44px 0 12px}
-.dict h2,.subj h2{font-size:clamp(26px,3.4vw,36px)}
-.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:16px;margin-top:20px}
-.card{border:1.5px solid var(--line);border-radius:10px;padding:18px;display:flex;flex-direction:column;gap:6px}
-.card .sym{font-family:'Space Grotesk',sans-serif;font-size:44px;font-weight:700;line-height:1}
-.card .say{font-size:13px;color:var(--mut)}
-.card .plain{font-weight:700;font-size:18px}
-.card p{margin:0;font-size:15px}
-.nav{display:flex;flex-wrap:nowrap;gap:8px;padding:20px 0 4px}
-.nav a{flex:none;text-decoration:none;color:var(--ink);border:1.5px solid var(--line);border-radius:999px;padding:10px 16px;font-weight:600;font-size:15px;background:var(--bg)}
-.nav a:hover{border-color:var(--add);color:var(--add)}
-@media(min-width:900px){.navbar{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1.5px solid var(--line)}}
-</style>
+<!-- 符號字典 -->
 <section class="dict"><div class="wrap">
 <h2>四個符號，兩個動作</h2>
 <p style="color:var(--mut);margin:6px 0 0">橘色是「減」，算的是變化；藍色是「加」，算的是累積。後面每一科都沿用這兩個顏色。</p>
@@ -89,192 +49,20 @@ svg text{font-family:Inter,'Noto Sans TC',sans-serif}
 </div>
 </div></section>
 
-<nav class="navbar" aria-label="科目"><div class="wrap scroll"><div class="nav">
-<a href="#s1">① 結構分析</a><a href="#s2">② 結構設計</a><a href="#s3">③ 大地工程</a><a href="#s4">④ 工程測量</a><a href="#s5">⑤ 施工法</a><a href="#s6">⑥ 營建管理</a>
-</div></div></nav>
-
-<style>
-.subj{padding:44px 0;border-bottom:1.5px solid var(--line)}
-.subj:nth-of-type(even){background:var(--pale)}
-.subj .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,440px),1fr));gap:28px;margin-top:18px;align-items:start}
-.tag{display:inline-block;font-size:13px;font-weight:700;color:#fff;background:var(--strip);border-radius:4px;padding:2px 8px;margin-bottom:8px}
-.one{font-size:19px;font-weight:700;margin:6px 0 14px}
-.f{font-family:'Space Grotesk',sans-serif;font-size:24px;font-weight:600;background:var(--pale);border:1.5px solid var(--line);border-radius:8px;padding:12px 16px;margin:0 0 10px}
-.subj:nth-of-type(even) .f{background:var(--bg)}
-.parts{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 14px;font-size:15px;margin:0 0 14px}
-.parts dt{font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:17px}
-.parts dd{margin:0}
-.exam{font-size:15px;border-left:0;background:var(--bg);border:1.5px dashed var(--line);border-radius:8px;padding:10px 14px}
-.subj:nth-of-type(even) .exam{background:var(--pale)}
-.ctl{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:4px 18px}
-.ctl label{font-weight:600;font-size:15px}
-.note{font-size:13px;color:var(--mut);margin-top:8px}
-</style>
-
-<section class="subj" id="s1"><div class="wrap">
-<span class="tag">科目一</span><h2>結構分析：一路「加」四次</h2>
-<div class="grid">
-<div>
-<p class="one">剪力是把載重一路加過來，彎矩是把剪力一路加過來。</p>
-<div class="f">V(x) = R − ∫w dx　　M(x) = ∫V dx</div>
-<dl class="parts">
-<dt>w</dt><dd>每公尺壓了多重（kN/m），也就是梁上的載重</dd>
-<dt>R</dt><dd>支承往上頂的力</dd>
-<dt>V</dt><dd>剪力：從左端開始，所有往上、往下的力加總的結果</dd>
-<dt>M</dt><dd>彎矩：剪力圖從左到目前位置的面積總和</dd>
-<dt style="color:var(--add)">∫ … dx</dt><dd>從左邊開始累加到目前位置</dd>
-</dl>
-<p>反過來看就是「減」：彎矩圖的斜率（每走一點點彎矩<b class="s">變多少</b>）剛好等於剪力。所以剪力為 0 的位置，彎矩最大。</p>
-<div class="exam"><b>考試怎麼問：</b>畫剪力圖與彎矩圖、求最大彎矩位置、用虛功法求撓度。後面再加兩次累加：彎矩 → 轉角 → 撓度。</div>
-</div>
-<div class="panel">
-<svg id="b-svg" height="430" role="img" aria-label="簡支梁的載重、剪力圖與彎矩圖，游標位置左側的面積被標示出來"></svg>
-<div class="ctl">
-<div><label for="b-w">均布載重 w：<span id="b-wv">4</span> kN/m</label><input id="b-w" type="range" min="1" max="10" step="0.5" value="4"></div>
-<div><label for="b-x">看哪個位置 x：<span id="b-xv">2.0</span> m</label><input id="b-x" type="range" min="0" max="8" step="0.1" value="2"></div>
-</div>
-<div class="read" id="b-read"></div>
-<div class="note">簡支梁，跨度 L = 8 m，示範用數值。</div>
-</div>
-</div>
+<!-- 六科導覽：新增科目時在這裡加一張卡片 -->
+<section class="guide"><div class="wrap">
+<h2>六科導覽</h2>
+<nav class="cards" aria-label="科目">
+<a class="card" id="s1" href="subjects/01-structure-analysis.html"><div class="plain">① 結構分析</div><p>一路「加」四次</p></a>
+<a class="card" id="s2" href="subjects/02-structure-design.html"><div class="plain">② 結構設計</div><p>把壓應力一條條加起來</p></a>
+<a class="card" id="s3" href="subjects/03-geotechnical.html"><div class="plain">③ 大地工程</div><p>土一層一層往下疊</p></a>
+<a class="card" id="s4" href="subjects/04-surveying.html"><div class="plain">④ 工程測量</div><p>繞一圈回來，加總應該是 0</p></a>
+<a class="card" id="s5" href="subjects/05-construction-methods.html"><div class="plain">⑤ 施工法</div><p>混凝土的「溫度存款」</p></a>
+<a class="card" id="s6" href="subjects/06-construction-management.html"><div class="plain">⑥ 營建管理</div><p>S 曲線就是把每月花費累加起來</p></a>
+</nav>
 </div></section>
 
-<section class="subj" id="s2"><div class="wrap">
-<span class="tag">科目二</span><h2>結構設計：把壓應力一條條加起來</h2>
-<div class="grid">
-<div>
-<p class="one">混凝土梁受壓那一側能出多少力，就是每一薄層的「應力 × 面積」全部加總。</p>
-<div class="f">C = ∫ σ · b dy ≈ Σ σᵢ · b · Δy</div>
-<dl class="parts">
-<dt>σ</dt><dd>應力，每平方毫米受多少力（MPa）。離中性軸越遠越大</dd>
-<dt>b</dt><dd>梁寬</dd>
-<dt style="color:var(--sub)">Δy</dt><dd>每一薄層的厚度</dd>
-<dt style="color:var(--add)">C</dt><dd>受壓合力，跟鋼筋的拉力配對，形成抵抗彎矩</dd>
-</dl>
-<p>規範不要你真的去積分，而是用一個面積相同的<b>等值矩形</b>（0.85f′c × a）來代替這條曲線。考試算的 a，其實就是這個積分的捷徑。</p>
-<div class="exam"><b>考試怎麼問：</b>求中性軸深度 c 或等值塊深度 a、算標稱彎矩 Mn、檢查鋼筋是否降伏。全部都從「壓力合力 = 拉力合力」出發。</div>
-</div>
-<div class="panel">
-<svg id="r-svg" height="320" role="img" aria-label="梁斷面受壓區被切成薄層，右側顯示每層應力大小"></svg>
-<label for="r-n" style="font-weight:600">受壓區切成幾層：<span id="r-nv">5</span> 層</label>
-<input id="r-n" type="range" min="2" max="40" value="5">
-<div class="read" id="r-read"></div>
-<div class="note">示範值：f′c = 28 MPa，b = 300 mm，c = 200 mm。應力曲線採 Hognestad 拋物線形式，只是用來示範，跟規範的等值矩形數值不會完全相同。</div>
-</div>
-</div>
-</div></section>
-
-<section class="subj" id="s3"><div class="wrap">
-<span class="tag">科目三</span><h2>大地工程：土一層一層往下疊</h2>
-<div class="grid">
-<div>
-<p class="one">某個深度受到的壓力，等於它上面每一層土的重量加起來，再扣掉水撐住的那一部分。</p>
-<div class="f">σ = Σ γᵢ hᵢ　　σ′ = σ − u</div>
-<dl class="parts">
-<dt>γ</dt><dd>土的單位重，每立方公尺多重（kN/m³）。地下水位以下改用飽和單位重</dd>
-<dt>h</dt><dd>每一層的厚度</dd>
-<dt style="color:var(--add)">σ</dt><dd>總應力，上方所有土加總</dd>
-<dt>u</dt><dd>水壓 = 9.81 × 水深</dd>
-<dt style="color:var(--sub)">σ′</dt><dd>有效應力，真正壓在土粒上的力，等於總應力<b class="s">減掉</b>水壓</dd>
-</dl>
-<p>把地下水位往下拉（抽地下水），水壓 u 變小，σ′ 變大，黏土就被壓密而沉陷。在地面上回填則是直接加大 σ，結果一樣：σ′ 變大、黏土沉陷。</p>
-<div class="exam"><b>考試怎麼問：</b>畫應力隨深度的分布圖、算壓密沉陷量（又是逐層加總 Σ）、滲流的水力坡降 i = Δh / L（水頭差除以距離）。</div>
-</div>
-<div class="panel">
-<svg id="g-svg" height="360" role="img" aria-label="土層柱狀圖與指定深度的總應力、水壓、有效應力長條"></svg>
-<div class="ctl">
-<div><label for="g-z">看多深：<span id="g-zv">8.0</span> m</label><input id="g-z" type="range" min="0" max="15" step="0.5" value="8"></div>
-<div><label for="g-w">地下水位深度：<span id="g-wv">3.0</span> m</label><input id="g-w" type="range" min="0" max="15" step="0.5" value="3"></div>
-</div>
-<div class="read" id="g-read" style="display:block"></div>
-<div class="note">示範土層：0–3 m 回填（18 / 19 kN/m³）、3–10 m 黏土（17 / 18）、10–15 m 砂（19 / 20）；斜線前是水位以上、斜線後是水位以下的單位重。</div>
-</div>
-</div>
-</div></section>
-
-<section class="subj" id="s4"><div class="wrap">
-<span class="tag">科目四</span><h2>工程測量：繞一圈回來，加總應該是 0</h2>
-<div class="grid">
-<div>
-<p class="one">每一站量的是「差多少」，全部加起來就是總變化。從原點出發又回到原點，總變化理論上必須是 0。</p>
-<div class="f">Σ Δh = 0　（理論）　→ 實測 ≠ 0 的部分 = 閉合差</div>
-<dl class="parts">
-<dt style="color:var(--sub)">Δh</dt><dd>每一段的高程差，後視讀數減前視讀數</dd>
-<dt style="color:var(--add)">Σ Δh</dt><dd>所有高程差加總</dd>
-<dt>閉合差</dt><dd>本來應該是 0，卻多出來或少掉的量，也就是累積的誤差</dd>
-<dt>改正</dt><dd>把閉合差反向分攤回每一段</dd>
-</dl>
-<p>土方量也是同一套邏輯：每個斷面的面積乘上間距，再一段一段加總（平均斷面法）。</p>
-<div class="exam"><b>考試怎麼問：</b>水準網或導線的閉合差、是否超過容許值、平差改正、土方量計算。</div>
-</div>
-<div class="panel">
-<svg id="l-svg" height="240" role="img" aria-label="水準閉合路線的高程變化，最後一點與起點的差就是閉合差"></svg>
-<div class="ctl" id="l-in"></div>
-<div class="read" id="l-read"></div>
-<div class="note">示範讀數，可以自己改數字。這裡平均分攤改正量；實務上通常依距離或測站數比例分攤。</div>
-</div>
-</div>
-</div></section>
-
-<section class="subj" id="s5"><div class="wrap">
-<span class="tag">科目五</span><h2>施工法：混凝土的「溫度存款」</h2>
-<div class="grid">
-<div>
-<p class="one">混凝土的強度跟「溫度 × 時間」的累積有關。天氣冷，每小時存得少，就得等比較久。</p>
-<div class="f">M = Σ (T − T₀) · Δt</div>
-<dl class="parts">
-<dt>T</dt><dd>那段時間的混凝土溫度</dd>
-<dt>T₀</dt><dd>基準溫度，低於這個溫度就不再發展強度（常用 −10°C）</dd>
-<dt style="color:var(--sub)">Δt</dt><dd>每一段經過的時間</dd>
-<dt style="color:var(--add)">M</dt><dd>成熟度：每段「溫度 × 時間」加總的結果</dd>
-</dl>
-<p>這就是冬季施工拆模要延後的原因：要存到同樣的成熟度，溫度低就需要更多的 Δt。</p>
-<div class="exam"><b>考試怎麼問：</b>寒冷與炎熱天候的混凝土施工、養護、拆模時機、強度發展的影響因素。</div>
-</div>
-<div class="panel">
-<svg id="m-svg" height="280" role="img" aria-label="不同溫度下成熟度隨時間累積的直線，與目標成熟度的交點"></svg>
-<label for="m-t" style="font-weight:600">平均養護溫度：<span id="m-tv">10</span> °C</label>
-<input id="m-t" type="range" min="0" max="35" value="10">
-<div class="read" id="m-read"></div>
-<div class="note">Nurse-Saul 成熟度公式，T₀ = −10°C。目標 3,000 °C·hr 是示範值，實際值要用該配比的試驗曲線決定。</div>
-</div>
-</div>
-</div></section>
-
-<section class="subj" id="s6"><div class="wrap">
-<span class="tag">科目六</span><h2>營建管理：S 曲線就是把每月花費累加起來</h2>
-<div class="grid">
-<div>
-<p class="one">長條是每個月花多少（Δ），曲線是到目前為止總共花了多少（Σ）。</p>
-<div class="f">累計成本(k) = Σ 每月成本ᵢ，i = 1…k</div>
-<dl class="parts">
-<dt style="color:var(--sub)">每月成本</dt><dd>當月的支出，也就是累計曲線的「變化量」</dd>
-<dt style="color:var(--add)">累計成本</dt><dd>從開工加到這個月的總額</dd>
-<dt>S 形</dt><dd>開工和收尾花得少、中期花得多，累加出來就是 S 形</dd>
-</dl>
-<p>反過來看：曲線最陡的那一段，就是每月花最多錢的時候。斜率就是「減」。要徑法也一樣，把每條路徑上的工期加總，最長的那一條決定總工期。</p>
-<div class="exam"><b>考試怎麼問：</b>S 曲線、實獲值管理（EV、PV、AC 的比較）、要徑法求總工期與浮時。</div>
-</div>
-<div class="panel">
-<svg id="c-svg" height="280" role="img" aria-label="每月成本長條圖與累計成本 S 曲線"></svg>
-<label for="c-k" style="font-weight:600">看到第幾個月：<span id="c-kv">5</span></label>
-<input id="c-k" type="range" min="1" max="10" value="5">
-<div class="read" id="c-read"></div>
-<div class="note">示範的每月成本（百萬元）。</div>
-</div>
-</div>
-</div></section>
-
-<style>
-.end{background:var(--strip);color:#fff;padding:40px 0}
-.end h2{font-size:clamp(26px,3.4vw,36px)}
-.end .row{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px;margin-top:18px}
-.end .box{background:rgba(255,255,255,.1);border:1.5px solid rgba(255,255,255,.35);border-radius:10px;padding:16px}
-.end .box b{font-family:'Space Grotesk',sans-serif;font-size:20px;display:block;margin-bottom:4px}
-.end p{margin:0}
-.src{font-size:13px;opacity:.88;margin-top:22px;max-width:80ch}
-.src a{color:#fff}
-</style>
+<!-- 結尾三句話與提醒 -->
 <section class="end"><div class="wrap">
 <h2>帶走這三句話</h2>
 <div class="row">
@@ -285,182 +73,8 @@ svg text{font-family:Inter,'Noto Sans TC',sans-serif}
 <p class="src">考試科目依考選部《專門職業及技術人員高等考試技師考試規則》應試科目表（土木工程技師 6 科）。頁面上的公式已經簡化成教學用的形式，例題數值都是示範值；正式準備考試請對照教科書與現行規範。</p>
 </div></section>
 
-<script>
-{
-const $=i=>document.getElementById(i);
-const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
-const fmt=(v,d=1)=>Number(v).toLocaleString('zh-TW',{minimumFractionDigits:d,maximumFractionDigits:d});
-const watch=(id,fn)=>{const el=$(id);const ro=new ResizeObserver(fn);ro.observe(el)};
-const C=()=>({ink:css('--ink'),mut:css('--mut'),add:css('--add'),sub:css('--sub'),line:css('--line'),pale:css('--pale'),bg:css('--bg')});
-
-/* 切片機 */
-const hf=x=>2+1.4*Math.sin(x*0.9)+0.35*x;
-const integ=(f,a,b,n)=>{let s=0,dx=(b-a)/n;for(let i=0;i<n;i++)s+=f(a+(i+.5)*dx)*dx;return s};
-const hExact=integ(hf,0,6,4000);
-function drawHero(){
- const s=$('h-svg'),W=s.clientWidth,H=270,p=34,k=C(),n=+$('h-n').value;
- $('h-nv').textContent=n;
- const X=x=>p+(W-2*p)*x/6,Y=y=>H-p-(H-2*p)*y/6;
- let r='',sum=0,dx=6/n;
- for(let i=0;i<n;i++){const x=i*dx,y=hf(x);sum+=y*dx;r+=`<rect x="${X(x)}" y="${Y(y)}" width="${Math.max(X(dx)-X(0)-(n>40?0:1),.5)}" height="${Y(0)-Y(y)}" fill="${k.add}" opacity=".28" stroke="${k.add}" stroke-width="${n>40?0:1}"/>`}
- let d='';for(let i=0;i<=120;i++){const x=6*i/120;d+=(i?'L':'M')+X(x)+' '+Y(hf(x))}
- const b0=X(2*dx>6?0:dx),b1=X(2*dx>6?dx:2*dx);
- s.innerHTML=`${r}<path d="${d}" fill="none" stroke="${k.ink}" stroke-width="2.5"/>
- <line x1="${p}" y1="${Y(0)}" x2="${W-p+6}" y2="${Y(0)}" stroke="${k.ink}" stroke-width="1.5"/>
- <line x1="${b0}" y1="${Y(0)+12}" x2="${b1}" y2="${Y(0)+12}" stroke="${k.sub}" stroke-width="3"/>
- <text x="${(b0+b1)/2}" y="${Y(0)+28}" fill="${k.sub}" font-size="13" font-weight="700" text-anchor="middle">Δx</text>
- <text x="${p}" y="18" fill="${k.mut}" font-size="13">載重 w（高度）</text>
- <text x="${W-p}" y="${Y(0)+28}" fill="${k.mut}" font-size="13" text-anchor="end">位置 x</text>`;
- const err=Math.abs(sum-hExact)/hExact*100;
- $('h-read').innerHTML=`<span><b style="color:${k.add}">Σ</b> ${n} 片加總 = <b>${fmt(sum,2)}</b></span><span><b style="color:${k.add}">∫</b> 真實面積 = <b>${fmt(hExact,2)}</b></span><span>誤差 <b style="color:${k.sub}">${fmt(err,1)}%</b></span>`;
-}
-$('h-n').addEventListener('input',drawHero);watch('h-svg',drawHero);
-
-/* 結構分析 */
-function drawBeam(){
- const s=$('b-svg'),W=s.clientWidth,k=C(),w=+$('b-w').value,x=+$('b-x').value,L=8,R=w*L/2;
- $('b-wv').textContent=w;$('b-xv').textContent=fmt(x,1);
- const p=40,X=t=>p+(W-2*p)*t/L;
- const V=t=>R-w*t,M=t=>R*t-w*t*t/2,Mmax=w*L*L/8;
- // 梁
- let g=`<text x="${p}" y="16" fill="${k.mut}" font-size="13">① 載重 w</text>`;
- const by=78;
- for(let i=0;i<=16;i++){const t=X(i*L/16);g+=`<line x1="${t}" y1="${by-34}" x2="${t}" y2="${by-8}" stroke="${k.sub}" stroke-width="1.6"/><path d="M${t-4} ${by-12}l4 6 4-6z" fill="${k.sub}"/>`}
- g+=`<line x1="${X(0)}" y1="${by-34}" x2="${X(L)}" y2="${by-34}" stroke="${k.sub}" stroke-width="1.6"/>`;
- g+=`<rect x="${X(0)}" y="${by-6}" width="${X(L)-X(0)}" height="12" fill="${k.pale}" stroke="${k.ink}" stroke-width="2"/>`;
- g+=`<path d="M${X(0)} ${by+6}l-9 15h18z" fill="none" stroke="${k.ink}" stroke-width="2"/><circle cx="${X(L)}" cy="${by+14}" r="7" fill="none" stroke="${k.ink}" stroke-width="2"/>`;
- g+=`<text x="${X(0)}" y="${by+38}" fill="${k.add}" font-size="12" text-anchor="middle">R=${fmt(R,1)}</text><text x="${X(L)}" y="${by+38}" fill="${k.add}" font-size="12" text-anchor="middle">R=${fmt(R,1)}</text>`;
- // 剪力
- const v0=212,vh=58,VY=v=>v0-vh*v/R;
- g+=`<text x="${p}" y="${v0-vh-12}" fill="${k.mut}" font-size="13">② 剪力 V（載重從左邊一路加過來）</text>`;
- let pa=`M${X(0)} ${v0}`;for(let i=0;i<=40;i++){const t=x*i/40;pa+=`L${X(t)} ${VY(V(t))}`}pa+=`L${X(x)} ${v0}Z`;
- g+=`<path d="${pa}" fill="${k.add}" opacity=".3"/>`;
- g+=`<line x1="${X(0)}" y1="${v0}" x2="${X(L)}" y2="${v0}" stroke="${k.ink}" stroke-width="1.2"/><path d="M${X(0)} ${v0}L${X(0)} ${VY(R)}L${X(L)} ${VY(-R)}L${X(L)} ${v0}" fill="none" stroke="${k.ink}" stroke-width="2.2"/>`;
- // 彎矩
- const m0=324,mh=78,MY=m=>m0+mh*m/Mmax;
- g+=`<text x="${p}" y="${m0-14}" fill="${k.mut}" font-size="13">③ 彎矩 M（剪力圖面積一路加過來）</text>`;
- let pm=`M${X(0)} ${m0}`;for(let i=0;i<=60;i++){const t=L*i/60;pm+=`L${X(t)} ${MY(M(t))}`}
- g+=`<line x1="${X(0)}" y1="${m0}" x2="${X(L)}" y2="${m0}" stroke="${k.ink}" stroke-width="1.2"/><path d="${pm}" fill="none" stroke="${k.ink}" stroke-width="2.2"/>`;
- g+=`<circle cx="${X(x)}" cy="${MY(M(x))}" r="6" fill="${k.add}"/>`;
- // 斜率
- const sl=V(x),dx=0.9,x1=Math.max(0,x-dx),x2=Math.min(L,x+dx);
- g+=`<line x1="${X(x1)}" y1="${MY(M(x)+sl*(x1-x))}" x2="${X(x2)}" y2="${MY(M(x)+sl*(x2-x))}" stroke="${k.sub}" stroke-width="2.5"/>`;
- g+=`<text x="${X(L/2)}" y="${MY(Mmax)+20}" fill="${k.mut}" font-size="12" text-anchor="middle">V = 0 處，M 最大 = ${fmt(Mmax,1)}</text>`;
- g+=`<line x1="${X(x)}" y1="${by-40}" x2="${X(x)}" y2="${m0+mh+6}" stroke="${k.add}" stroke-width="1.5" stroke-dasharray="5 4"/>`;
- s.innerHTML=g;
- $('b-read').innerHTML=`<span>剪力 V = <b style="color:${k.add}">${fmt(V(x),1)}</b> kN</span><span>彎矩 M = <b style="color:${k.add}">${fmt(M(x),1)}</b> kN·m</span><span>彎矩斜率 = <b style="color:${k.sub}">${fmt(V(x),1)}</b>（剛好等於 V）</span>`;
-}
-['b-w','b-x'].forEach(i=>$(i).addEventListener('input',drawBeam));watch('b-svg',drawBeam);
-
-/* 結構設計 */
-const fc=28,bw=300,cc=200;
-const sig=y=>{const e=0.003*y/cc,e0=0.002;return e<=e0?fc*(2*e/e0-(e/e0)**2):fc*(1-0.15*(e-e0)/(0.0038-e0))};
-const rExact=integ(sig,0,cc,4000)*bw/1000;
-function drawRC(){
- const s=$('r-svg'),W=s.clientWidth,H=320,k=C(),n=+$('r-n').value;
- $('r-nv').textContent=n;
- const top=30,sd=250,secW=Math.min(150,W*0.3),x0=24,cpx=sd*cc/500,dy=cc/n;
- let g=`<text x="${x0}" y="18" fill="${k.mut}" font-size="13">梁斷面</text>`;
- g+=`<rect x="${x0}" y="${top}" width="${secW}" height="${sd}" fill="${k.pale}" stroke="${k.ink}" stroke-width="2"/>`;
- let sum=0;const sx=x0+secW+40,sw=W-sx-24;
- g+=`<text x="${sx}" y="18" fill="${k.mut}" font-size="13">每層應力 σ（越長越大）</text>`;
- for(let i=0;i<n;i++){const yTop=cc-(i)*dy,ym=yTop-dy/2,sv=sig(ym);sum+=sv*bw*dy;
-  const py=top+(cc-yTop)/cc*cpx,ph=cpx/n;
-  g+=`<rect x="${x0}" y="${py}" width="${secW}" height="${ph}" fill="${k.add}" opacity="${.15+.6*sv/fc}" stroke="${k.bg}" stroke-width="${n>25?0:1}"/>`;
-  g+=`<rect x="${sx}" y="${py}" width="${sw*sv/fc}" height="${ph}" fill="${k.add}" opacity=".55" stroke="${k.bg}" stroke-width="${n>25?0:1}"/>`;}
- let d='';for(let i=0;i<=60;i++){const y=cc*i/60;d+=(i?'L':'M')+(sx+sw*sig(y)/fc)+' '+(top+(cc-y)/cc*cpx)}
- g+=`<path d="${d}" fill="none" stroke="${k.ink}" stroke-width="2"/>`;
- g+=`<line x1="${x0-8}" y1="${top+cpx}" x2="${W-16}" y2="${top+cpx}" stroke="${k.sub}" stroke-width="2" stroke-dasharray="6 4"/><text x="${W-18}" y="${top+cpx+16}" fill="${k.sub}" font-size="12" text-anchor="end">中性軸（c = 200 mm）</text>`;
- g+=`<line x1="${sx}" y1="${top}" x2="${sx}" y2="${top+cpx}" stroke="${k.ink}" stroke-width="1.5"/>`;
- for(let i=0;i<3;i++)g+=`<circle cx="${x0+secW*(i+1)/4}" cy="${top+sd-22}" r="8" fill="${k.ink}"/>`;
- g+=`<text x="${x0+secW/2}" y="${top+sd+20}" fill="${k.mut}" font-size="12" text-anchor="middle">底部鋼筋受拉</text>`;
- s.innerHTML=g;
- sum/=1000;const err=Math.abs(sum-rExact)/rExact*100;
- $('r-read').innerHTML=`<span><b style="color:${k.add}">Σ</b> ${n} 層加總 C = <b>${fmt(sum,0)}</b> kN</span><span><b style="color:${k.add}">∫</b> 積分 = <b>${fmt(rExact,0)}</b> kN</span><span>誤差 <b style="color:${k.sub}">${fmt(err,2)}%</b></span>`;
-}
-$('r-n').addEventListener('input',drawRC);watch('r-svg',drawRC);
-
-/* 大地 */
-const layers=[{n:'回填',t:0,b:3,g:18,gs:19,c:'#d9b45a'},{n:'黏土',t:3,b:10,g:17,gs:18,c:'#8a6a4b'},{n:'砂',t:10,b:15,g:19,gs:20,c:'#c9a77a'}];
-function drawSoil(){
- const s=$('g-svg'),W=s.clientWidth,H=360,k=C(),z=+$('g-z').value,zw=+$('g-w').value;
- $('g-zv').textContent=fmt(z,1);$('g-wv').textContent=fmt(zw,1);
- const top=24,ph=300,Y=d=>top+ph*d/15,cw=Math.min(130,W*0.32),x0=20;
- let g='',terms=[],sig=0;
- layers.forEach(L=>{g+=`<rect x="${x0}" y="${Y(L.t)}" width="${cw}" height="${Y(L.b)-Y(L.t)}" fill="${L.c}" stroke="${k.ink}" stroke-width="1.5"/><text x="${x0+8}" y="${Y(L.t)+18}" fill="#1d1b18" font-size="13" font-weight="700">${L.n}</text>`;
-  const cuts=[L.t,Math.min(Math.max(zw,L.t),L.b),L.b];
-  for(let j=0;j<2;j++){const a=cuts[j],b=Math.min(cuts[j+1],z);if(b>a){const gm=j?L.gs:L.g;sig+=gm*(b-a);terms.push(`${gm}×${fmt(b-a,1)}`)}}});
- const u=z>zw?9.81*(z-zw):0,eff=sig-u;
- g+=`<rect x="${x0}" y="${Y(zw)}" width="${cw}" height="${Y(15)-Y(zw)}" fill="#3b82f6" opacity=".22"/>`;
- g+=`<line x1="${x0-6}" y1="${Y(zw)}" x2="${x0+cw+6}" y2="${Y(zw)}" stroke="#2563eb" stroke-width="2.5"/><text x="${x0+cw+10}" y="${Y(zw)+4}" fill="#2563eb" font-size="12" font-weight="700">▽ 水位</text>`;
- g+=`<line x1="${x0-6}" y1="${Y(z)}" x2="${x0+cw+6}" y2="${Y(z)}" stroke="${k.sub}" stroke-width="2.5"/><circle cx="${x0+cw/2}" cy="${Y(z)}" r="6" fill="${k.sub}"/>`;
- for(let d=0;d<=15;d+=5)g+=`<text x="${x0-4}" y="${Y(d)+4}" fill="${k.mut}" font-size="11" text-anchor="end">${d}</text>`;
- const bx=x0+cw+70,bw2=W-bx-60,mx=300,rows=[['總應力 σ',sig,k.add],['水壓 u',u,'#2563eb'],['有效應力 σ′',eff,k.sub]];
- g+=`<text x="${bx}" y="${top+6}" fill="${k.mut}" font-size="13">${fmt(z,1)} m 深（kPa）</text>`;
- rows.forEach((r,i)=>{const y=top+30+i*58;g+=`<text x="${bx}" y="${y}" fill="${k.ink}" font-size="13" font-weight="700">${r[0]}</text><rect x="${bx}" y="${y+8}" width="${Math.max(2,bw2*r[1]/mx)}" height="22" fill="${r[2]}"/><text x="${bx+Math.max(2,bw2*r[1]/mx)+6}" y="${y+24}" fill="${k.ink}" font-size="13">${fmt(r[1],1)}</text>`});
- s.innerHTML=g;
- $('g-read').innerHTML=`<div>σ = <span style="color:${k.add}">Σ γh</span> = ${terms.length?terms.join(' + '):'0'} = <b style="color:${k.add}">${fmt(sig,1)}</b> kPa</div><div>σ′ = σ <span style="color:${k.sub}">−</span> u = ${fmt(sig,1)} − ${fmt(u,1)} = <b style="color:${k.sub}">${fmt(eff,1)}</b> kPa</div>`;
-}
-['g-z','g-w'].forEach(i=>$(i).addEventListener('input',drawSoil));watch('g-svg',drawSoil);
-
-/* 測量 */
-const dh=[1.234,-0.567,2.010,-1.300,-1.371];
-$('l-in').innerHTML=dh.map((v,i)=>`<div><label for="l-${i}">Δh${i+1}（m）</label><input id="l-${i}" type="number" step="0.001" value="${v}"></div>`).join('');
-function drawLev(){
- const s=$('l-svg'),W=s.clientWidth,H=240,k=C();
- const v=dh.map((_,i)=>parseFloat($('l-'+i).value)||0);
- const el=[100];v.forEach(d=>el.push(el[el.length-1]+d));
- const sum=el[el.length-1]-100,mn=Math.min(...el),mxE=Math.max(...el),pad=40;
- const X=i=>pad+(W-2*pad)*i/v.length,Y=e=>H-36-(H-80)*(e-mn)/((mxE-mn)||1);
- const names=['BM',...v.map((_,i)=>i===v.length-1?'BM':'P'+(i+1))];
- let g=`<line x1="${pad}" y1="${Y(100)}" x2="${W-pad}" y2="${Y(100)}" stroke="${k.line}" stroke-width="1.5" stroke-dasharray="5 4"/>`;
- el.forEach((e,i)=>{if(i){g+=`<line x1="${X(i-1)}" y1="${Y(el[i-1])}" x2="${X(i)}" y2="${Y(e)}" stroke="${k.sub}" stroke-width="2.5"/><text x="${(X(i-1)+X(i))/2}" y="${(Y(el[i-1])+Y(e))/2+4}" fill="${k.sub}" stroke="${k.bg}" stroke-width="5" paint-order="stroke" font-size="12" font-weight="700" text-anchor="middle">${v[i-1]>0?'+':''}${fmt(v[i-1],3)}</text>`}});
- el.forEach((e,i)=>{g+=`<circle cx="${X(i)}" cy="${Y(e)}" r="6" fill="${k.ink}"/><text x="${X(i)}" y="${H-12}" fill="${k.mut}" font-size="12" text-anchor="middle">${names[i]}</text>`});
- g+=`<text x="${W-pad-12}" y="${Math.min(Y(100)+18,H-26)}" fill="${k.add}" font-size="12" text-anchor="end" font-weight="700">應回到 100.000</text>`;
- s.innerHTML=g;
- const mm=sum*1000,corr=-mm/v.length;
- $('l-read').innerHTML=`<span><b style="color:${k.add}">Σ Δh</b> = <b>${fmt(sum,3)}</b> m</span><span>閉合差 <b style="color:${k.sub}">${fmt(mm,1)}</b> mm</span><span>每段改正 <b>${fmt(corr,1)}</b> mm</span>`;
-}
-dh.forEach((_,i)=>$('l-'+i).addEventListener('input',drawLev));watch('l-svg',drawLev);
-
-/* 成熟度 */
-function drawMat(){
- const s=$('m-svg'),W=s.clientWidth,H=280,k=C(),T=+$('m-t').value,T0=-10,goal=3000,maxH=240;
- $('m-tv').textContent=T;
- const p=46,X=h=>p+(W-p-20)*h/maxH,Y=m=>H-36-(H-70)*m/6000;
- const hrs=goal/(T-T0),ref=goal/(20-T0);
- let g=`<line x1="${p}" y1="${Y(0)}" x2="${W-20}" y2="${Y(0)}" stroke="${k.ink}" stroke-width="1.5"/><line x1="${p}" y1="${Y(0)}" x2="${p}" y2="${Y(6000)}" stroke="${k.ink}" stroke-width="1.5"/>`;
- for(let h=0;h<=maxH;h+=48)g+=`<text x="${X(h)}" y="${H-16}" fill="${k.mut}" font-size="11" text-anchor="middle">${h/24} 天</text>`;
- g+=`<line x1="${p}" y1="${Y(goal)}" x2="${W-20}" y2="${Y(goal)}" stroke="${k.mut}" stroke-width="1.5" stroke-dasharray="6 4"/><text x="${p+6}" y="${Y(goal)-6}" fill="${k.mut}" font-size="12">目標成熟度 3,000</text>`;
- const line=(t,c,dash)=>{const hEnd=Math.min(maxH,6000/(t-T0));return `<line x1="${X(0)}" y1="${Y(0)}" x2="${X(hEnd)}" y2="${Y((t-T0)*hEnd)}" stroke="${c}" stroke-width="${dash?2:3}" ${dash?'stroke-dasharray="5 4"':''}/>`};
- g+=line(20,k.mut,true)+line(T,k.add,false);
- if(hrs<=maxH)g+=`<circle cx="${X(hrs)}" cy="${Y(goal)}" r="6" fill="${k.sub}"/><line x1="${X(hrs)}" y1="${Y(goal)}" x2="${X(hrs)}" y2="${Y(0)}" stroke="${k.sub}" stroke-width="1.5"/>`;
- g+=`<text x="${p}" y="16" fill="${k.mut}" font-size="13">成熟度 M（°C·hr）　虛線 = 20°C 參考</text>`;
- s.innerHTML=g;
- $('m-read').innerHTML=`<span>每小時存入 <b style="color:${k.add}">${T-T0}</b> °C·hr</span><span>達標需 <b style="color:${k.sub}">${fmt(hrs,0)}</b> 小時（約 ${fmt(hrs/24,1)} 天）</span><span>比 20°C 多等 <b>${fmt(Math.max(0,hrs-ref),0)}</b> 小時</span>`;
-}
-$('m-t').addEventListener('input',drawMat);watch('m-svg',drawMat);
-
-/* S 曲線 */
-const mc=[2,4,8,12,14,12,8,5,3,2];
-function drawS(){
- const s=$('c-svg'),W=s.clientWidth,H=280,k=C(),K=+$('c-k').value,tot=mc.reduce((a,b)=>a+b,0);
- $('c-kv').textContent=K;
- const p=40,bwid=(W-p-30)/mc.length,Yb=v=>H-34-(H-70)*v/16*0.45,Yc=v=>H-34-(H-70)*v/tot;
- let g=`<line x1="${p}" y1="${H-34}" x2="${W-20}" y2="${H-34}" stroke="${k.ink}" stroke-width="1.5"/>`,cum=0,d='M'+p+' '+Yc(0);
- mc.forEach((v,i)=>{const x=p+i*bwid;g+=`<rect x="${x+bwid*.18}" y="${Yb(v)}" width="${bwid*.64}" height="${H-34-Yb(v)}" fill="${k.sub}" opacity="${i<K?.85:.25}"/><text x="${x+bwid/2}" y="${H-16}" fill="${k.mut}" font-size="11" text-anchor="middle">${i+1}</text>`;cum+=v;d+=`L${x+bwid} ${Yc(cum)}`});
- g+=`<path d="${d}" fill="none" stroke="${k.add}" stroke-width="3"/>`;
- const cK=mc.slice(0,K).reduce((a,b)=>a+b,0);
- g+=`<circle cx="${p+K*bwid}" cy="${Yc(cK)}" r="7" fill="${k.add}"/><line x1="${p+K*bwid}" y1="${Yc(cK)}" x2="${p+K*bwid}" y2="${H-34}" stroke="${k.add}" stroke-width="1.5" stroke-dasharray="4 4"/>`;
- g+=`<text x="${p}" y="16" fill="${k.mut}" font-size="13">橘色長條 = 每月成本 Δ　藍線 = 累計 Σ</text>`;
- s.innerHTML=g;
- $('c-read').innerHTML=`<span>第 ${K} 月花費 <b style="color:${k.sub}">${mc[K-1]}</b> 百萬</span><span>累計 <b style="color:${k.add}">${cK}</b> / ${tot} 百萬（${fmt(cK/tot*100,0)}%）</span>`;
-}
-$('c-k').addEventListener('input',drawS);watch('c-svg',drawS);
-
-new MutationObserver(()=>{drawHero();drawBeam();drawRC();drawSoil();drawLev();drawMat();drawS()}).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
-}
-</script>
-<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+<!-- 先載入共用函式，再載入切片機 -->
+<script src="assets/js/chart-utils.js"></script>
+<script src="assets/js/demos/00-slicer.js"></script>
 </body>
 </html>

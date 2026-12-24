@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>施工法｜土木技師六科的加減邏輯</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Noto+Sans+TC:wght@400;500;700;900&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/css/base.css">
+</head>
+<body>
+
+<!-- 頂端：回首頁 -->
+<header class="bar"><div class="wrap"><a href="../index.html">← 回首頁：土木技師六科的加減邏輯</a></div></header>
+
+<!-- 本科內容：左邊講解、右邊互動圖 -->
+<main>
+<section class="subj"><div class="wrap">
+<span class="tag">科目五</span><h1>施工法：混凝土的「溫度存款」</h1>
+<div class="grid">
+<div>
+<p class="one">混凝土的強度跟「溫度 × 時間」的累積有關。天氣冷，每小時存得少，就得等比較久。</p>
+<div class="f">M = Σ (T − T₀) · Δt</div>
+<dl class="parts">
+<dt>T</dt><dd>那段時間的混凝土溫度</dd>
+<dt>T₀</dt><dd>基準溫度，低於這個溫度就不再發展強度（常用 −10°C）</dd>
+<dt style="color:var(--sub)">Δt</dt><dd>每一段經過的時間</dd>
+<dt style="color:var(--add)">M</dt><dd>成熟度：每段「溫度 × 時間」加總的結果</dd>
+</dl>
+<p>這就是冬季施工拆模要延後的原因：要存到同樣的成熟度，溫度低就需要更多的 Δt。</p>
+<div class="exam"><b>考試怎麼問：</b>寒冷與炎熱天候的混凝土施工、養護、拆模時機、強度發展的影響因素。</div>
+</div>
+<div class="panel">
+<svg id="m-svg" height="280" role="img" aria-label="不同溫度下成熟度隨時間累積的直線，與目標成熟度的交點"></svg>
+<label for="m-t" style="font-weight:600">平均養護溫度：<span id="m-tv">10</span> °C</label>
+<input id="m-t" type="range" min="0" max="35" value="10">
+<div class="read" id="m-read"></div>
+<div class="note">Nurse-Saul 成熟度公式，T₀ = −10°C。目標 3,000 °C·hr 是示範值，實際值要用該配比的試驗曲線決定。</div>
+</div>
+</div>
+</div></section>
+</main>
+
+<!-- 底部：上一科／回首頁／下一科 -->
+<nav class="wrap pager" aria-label="科目切換">
+<a href="04-surveying.html"><small>上一科</small>← ④ 工程測量</a>
+<a href="../index.html"><small>全部科目</small>回首頁</a>
+<a href="06-construction-management.html"><small>下一科</small>⑥ 營建管理 →</a>
+</nav>
+<footer class="wrap foot">頁面上的公式已經簡化成教學用的形式，例題數值都是示範值；正式準備考試請對照教科書與現行規範。</footer>
+
+<!-- 先載入共用函式，再載入本科示範 -->
+<script src="../assets/js/chart-utils.js"></script>
+<script src="../assets/js/demos/05-construction-methods.js"></script>
+</body>
+</html>

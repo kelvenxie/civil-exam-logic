@@ -1,0 +1,85 @@
+/* 全站共用樣式。顏色規則：橘色 --sub＝減（看變化），藍色 --add＝加（看累積） */
+
+/* ===== 顏色變數與基本元素（light-dark() 會跟著手機的淺色／深色模式切換） ===== */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0a0d18);--ink:light-dark(#0b0d14,#e8ecff);--mut:light-dark(#4a5068,#a9b0cc);--pale:light-dark(#eef2ff,#141a33);--line:light-dark(#c9d2f0,#2a3358);--add:light-dark(#1240e0,#7d97ff);--sub:light-dark(#c2410c,#ff8a3d);--strip:#1240e0}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 Inter,'Noto Sans TC',sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:'Space Grotesk','Noto Sans TC',sans-serif;line-height:1.15;margin:0}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+b.a{color:var(--add)}b.s{color:var(--sub)}
+input[type=range]{width:100%;accent-color:var(--add);height:44px}
+input[type=number]{font:16px Inter,sans-serif;padding:8px 10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);border-radius:6px;width:100%}
+:focus-visible{outline:3px solid var(--sub);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* ===== 首頁：標題與切片機 ===== */
+.top{background:var(--strip);color:#fff}
+.top .wrap{padding-top:28px;padding-bottom:28px;display:flex;flex-wrap:wrap;gap:12px 32px;align-items:flex-end;justify-content:space-between}
+.top h1{font-size:clamp(30px,4.6vw,50px);font-weight:700}
+.top p{margin:6px 0 0;font-size:16px;opacity:.92;max-width:60ch}
+.hero{background:var(--pale)}
+.hero .wrap{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:28px;padding-top:28px;padding-bottom:32px;align-items:start}
+.hero h2{font-size:28px;margin-bottom:10px}
+.hero ol{margin:10px 0 0;padding-left:1.3em}.hero li{margin-bottom:8px}
+
+/* ===== 示範區共用：外框、讀數、SVG 圖 ===== */
+.panel{background:var(--bg);border:1.5px solid var(--line);border-radius:10px;padding:18px}
+.read{display:flex;flex-wrap:wrap;gap:10px 24px;font-family:'Space Grotesk',sans-serif;font-size:15px;margin-top:4px}
+.read span b{font-size:22px}
+svg{display:block;width:100%}
+svg text{font-family:Inter,'Noto Sans TC',sans-serif}
+
+/* ===== 首頁：符號字典 ===== */
+.dict{padding:44px 0 12px}
+.dict h2,.subj h1{font-size:clamp(26px,3.4vw,36px)}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:16px;margin-top:20px}
+.card{border:1.5px solid var(--line);border-radius:10px;padding:18px;display:flex;flex-direction:column;gap:6px}
+.card .sym{font-family:'Space Grotesk',sans-serif;font-size:44px;font-weight:700;line-height:1}
+.card .say{font-size:13px;color:var(--mut)}
+.card .plain{font-weight:700;font-size:18px}
+.card p{margin:0;font-size:15px}
+
+/* ===== 首頁：六科導覽卡片 ===== */
+.guide{padding:32px 0 44px}
+.guide h2{font-size:clamp(26px,3.4vw,36px)}
+.guide .card{text-decoration:none;color:var(--ink);background:var(--bg)}
+.guide .card:hover{border-color:var(--add)}
+.guide .card:hover .plain{color:var(--add)}
+
+/* ===== 科目頁：左邊講解、右邊互動圖（.alt 是淺藍底，用在偶數科） ===== */
+.subj{padding:44px 0;border-bottom:1.5px solid var(--line)}
+.subj.alt{background:var(--pale)}
+.subj .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,440px),1fr));gap:28px;margin-top:18px;align-items:start}
+.tag{display:inline-block;font-size:13px;font-weight:700;color:#fff;background:var(--strip);border-radius:4px;padding:2px 8px;margin-bottom:8px}
+.one{font-size:19px;font-weight:700;margin:6px 0 14px}
+.f{font-family:'Space Grotesk',sans-serif;font-size:24px;font-weight:600;background:var(--pale);border:1.5px solid var(--line);border-radius:8px;padding:12px 16px;margin:0 0 10px}
+.subj.alt .f{background:var(--bg)}
+.parts{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 14px;font-size:15px;margin:0 0 14px}
+.parts dt{font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:17px}
+.parts dd{margin:0}
+.exam{font-size:15px;border-left:0;background:var(--bg);border:1.5px dashed var(--line);border-radius:8px;padding:10px 14px}
+.subj.alt .exam{background:var(--pale)}
+.ctl{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:4px 18px}
+.ctl label{font-weight:600;font-size:15px}
+.note{font-size:13px;color:var(--mut);margin-top:8px}
+
+/* ===== 科目頁：頂端回首頁、底部上一科／下一科 ===== */
+.bar{background:var(--strip)}
+.bar a{display:inline-block;color:#fff;font-weight:600;text-decoration:none;padding:12px 0}
+.bar a:hover{text-decoration:underline}
+.pager{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px;padding-top:28px}
+.pager a{text-decoration:none;color:var(--ink);border:1.5px solid var(--line);border-radius:10px;padding:12px 16px;font-weight:600}
+.pager a:hover{border-color:var(--add);color:var(--add)}
+.pager small{display:block;font-size:13px;font-weight:400;color:var(--mut)}
+.foot{font-size:13px;color:var(--mut);padding-top:20px;padding-bottom:32px}
+
+/* ===== 首頁：結尾三句話 ===== */
+.end{background:var(--strip);color:#fff;padding:40px 0}
+.end h2{font-size:clamp(26px,3.4vw,36px)}
+.end .row{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px;margin-top:18px}
+.end .box{background:rgba(255,255,255,.1);border:1.5px solid rgba(255,255,255,.35);border-radius:10px;padding:16px}
+.end .box b{font-family:'Space Grotesk',sans-serif;font-size:20px;display:block;margin-bottom:4px}
+.end p{margin:0}
+.src{font-size:13px;opacity:.88;margin-top:22px;max-width:80ch}
+.src a{color:#fff}
