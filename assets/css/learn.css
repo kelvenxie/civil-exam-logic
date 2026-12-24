@@ -50,7 +50,10 @@ main.learn{padding-top:28px;padding-bottom:56px}
 .field:is([data-state=no],[data-state=blank],[data-state=bad]) input{border-color:var(--sub);border-width:2.5px}
 .field:is([data-state=no],[data-state=blank],[data-state=bad]) .msg{color:var(--sub);font-weight:600}
 .verdict{font-weight:700;margin:14px 0 0}.verdict:empty{display:none}
-.step{margin-bottom:14px}.hint,.why{margin:12px 0 0}.hint:empty{display:none}
+.step{margin-bottom:14px}.why{margin:12px 0 0}
+.hints{margin:12px 0 0;padding-left:0;list-style:none;counter-reset:h}.hints:empty{display:none}
+.hints li{counter-increment:h;margin-top:6px}.hints li::before{content:'提示 ' counter(h) '：';font-weight:700;color:var(--sub)}
+.hintbox{margin-top:12px}.hintbox summary{cursor:pointer;color:var(--add);font-weight:600;min-height:44px;display:flex;align-items:center}.hintbox .hints{margin-top:0}
 .solution{margin-top:20px;padding-top:18px;border-top:1.5px solid var(--line)}
 .solution h3{font-size:20px}.solution ol{padding-left:1.4em}.solution li{margin-bottom:6px}
 .solution .btn{margin-top:14px}
