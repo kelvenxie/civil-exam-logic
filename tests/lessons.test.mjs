@@ -114,6 +114,21 @@ const probe=(L,c,e,x)=>{const s=statics({L:L+e,sup:[0,L],pts:[{P:1,x}]});return[
 const trussLine=(t,m)=>Object.fromEntries(Object.keys(t.n).filter(k=>t.n[k][1]===0).map(k=>[k,trussFE({...t,load:{[k]:1}}).f[m]]));
 // 每 1 mm 一層，往下累加土重和水壓
 const soil=(ls,dw,z)=>{let s=0,u=0;const h=.001,n=Math.round(z/h);for(let i=0;i<n;i++){const y=(i+.5)*h;let t=0;const l=ls.find(l=>(t+=l.h)>y);s+=l.g*h;if(y>dw)u+=9.81*h}return{s,u}};
+// 二分法求根（f 遞增）
+const root0=(f,lo,hi)=>{for(let i=0;i<60;i++){const m=(lo+hi)/2;f(m)>0?hi=m:lo=m}return(lo+hi)/2};
+// 孔隙比減少量：把應力切成小步累加，每步依目前應力決定斜率
+const squash=(a,b,sc,Cc,Cr)=>{const n=1000,part=(p,q,C)=>q>p?integ(s=>C/Math.LN10/s,p,q,n):0;return part(a,Math.min(b,Math.max(a,sc)),Cr)+part(Math.max(a,sc),b,Cc)};
+// 考題附的 U–Tv 公式，反過來由 Tv 求 U（%）
+const uT=t=>root0(U=>(U<=60?Math.PI*U*U/4e4:1.781-.933*Math.log(100-U)/Math.LN10)-t,0,100-1e-9);
+// 逐角度掃描斷面上的正應力與剪應力，找出 f 最大的方向（角度＝與水平面的夾角）
+const worst=(f,s1,s3)=>{let m=[-1e9,0];const go=(a,b,h)=>{for(let q=a;q<=b;q+=h){const r=rad(q),c=Math.cos(r),s=Math.sin(r),v=f(s1*c*c+s3*s*s,(s1-s3)*s*c);if(v>m[0])m=[v,q]}};go(1,89,1);go(m[1]-1,m[1]+1,.02);return m};
+// 試楔形法：滑動面角度逐一試，主動取最大推力、被動取最小抵抗。W＝½γH²
+const wedge=(W,f,s)=>{let m=s>0?0:1e9,at=0;const P=q=>W/Math.tan(rad(q))*Math.tan(rad(q-s*f)),go=(a,b,h)=>{for(let q=a;q<=b;q+=h){const v=P(q);if(q-s*f<89.9&&q-s*f>0&&(s>0?v>m:v<m)){m=v;at=q}}};go(s>0?f+1:2,s>0?89:88-f,1);go(at-1,at+1,.02);return m};
+// 建築物基礎構造設計規範表 4.3-1，在這裡重新抄一次 [Nc, Nq, Nγ]
+const NT={20:[7.9,3.9,2],25:[9.9,5.6,3.3],28:[11.4,7.1,4.4],30:[15.3,9.8,6.6],32:[20.9,14.1,10.6],34:[29.3,20.8,17.8]};
+// RC 梁：先猜中性軸，混凝土切薄片加總壓力，直到跟鋼筋拉力相等；力矩對受壓邊緣取
+const fiber=(d,As)=>{const b1=Math.min(.85,Math.max(.65,.85-(d.fc-280)/1400)),n=400,sum=c=>{const h=c*b1/n;let F=0,M=0;for(let i=0;i<n;i++){const q=.85*d.fc*d.b*h;F+=q;M+=q*(i+.5)*h}return[F,M]},st=c=>As*Math.min(d.fy,2.04e6*.003*(d.d-c)/c);
+ const c=root0(c=>sum(c)[0]-st(c),.01,d.d),et=.003*(d.d/c-1);return{a:b1*c,et,M:(st(c)*d.d-sum(c)[1])/1e5,phi:Math.min(.9,Math.max(.65,.65+(et-.002)/.012))}};
 // 每課每題型的獨立驗算，回傳各格的期望值
 const CHECK={
 '01-units-trig':[
@@ -212,7 +227,36 @@ const CHECK={
  // 給單位坡降算流量；再逐層累加水頭損失
  d=>{const D=d.ls.reduce((s,l)=>s+l.h,0);let q=0,loss=0;for(const l of d.ls){q+=l.k*l.h;loss+=l.h/l.k}return[q/D,1/(loss/D)]},
  // 由總水頭求 A 點水壓，再用總應力去減；安全係數＝坡降還能放大幾倍才讓底部有效應力歸零
- d=>{const w=1.5,at=(z,h)=>w*9.81+d.gs*z-9.81*(w+z+h*z/d.L);let lo=0,hi=50;for(let i=0;i<60;i++){const m=(lo+hi)/2;at(d.L,d.h*m)>0?lo=m:hi=m}return[d.h/d.L,lo,at(d.z,d.h)]}]
+ d=>{const w=1.5,at=(z,h)=>w*9.81+d.gs*z-9.81*(w+z+h*z/d.L);let lo=0,hi=50;for(let i=0;i<60;i++){const m=(lo+hi)/2;at(d.L,d.h*m)>0?lo=m:hi=m}return[d.h/d.L,lo,at(d.z,d.h)]}],
+'25-consolidation-settlement':[
+ d=>{const p=soil([{h:d.hs,g:d.g},{h:99,g:d.gs}],d.hs,d.hs+d.H/2),s=p.s-p.u;return[s,squash(s,s+d.q,0,d.Cc,0)/(1+d.e0)*d.H*1000]},
+ d=>{const e=squash(d.s0,d.s0+d.q,d.sc,d.Cc,d.Cr);return[e,e/(1+d.e0)*d.H*1000]},
+ // 先猜 Cc 再用積分對到試驗的孔隙比
+ d=>{const Cc=root0(c=>squash(d.s1,d.s2,0,c,0)-(d.e1-d.e2),0,3),st=1-(1+d.e2)/(1+d.e1);return[Cc,st*d.H*1000,st/(d.s2-d.s1)*1e4]}],
+'26-consolidation-time':[
+ d=>{const h=d.two?d.H/2:d.H,T=root0(x=>uT(x)-d.U+1e-6,0,3);return[h,T,root0(y=>uT(d.cv*y/h**2)-d.U+1e-6,0,500)]},
+ d=>{const T=d.cv*d.t/(d.two?d.H/2:d.H)**2,U=uT(T);return[T,U,U*d.S/100]},
+ // 由試體反推 cv，再算現場
+ d=>{const a=d.hl/2,h=d.two?d.H/2:d.H,cv=.2*(a/100)**2/(d.tm/1440);return[a,h,.2*h*h/cv]}],
+'27-shear-strength':[
+ d=>{const f=root0(q=>(d.b-d.a)*Math.tan(q)-(d.tb-d.ta),0,1.4);return[f*180/Math.PI,d.ta-d.a*Math.tan(f),d.ta+(d.s-d.a)*Math.tan(f)]},
+ // 每個方向的 τ ÷ σ′ 取最大，就是 tan φ′
+ d=>{const a=d.s3+d.d-d.U,b=d.s3-d.U;return[b,a,Math.atan(worst((s,t)=>t/s,a,b)[0])*180/Math.PI]},
+ // σ₁ 慢慢加，直到某個方向的剪應力剛好等於 c ＋ σ tan φ
+ d=>{const k=Math.tan(rad(d.ph)),g=(s,t)=>t-d.c-s*k,s1=root0(x=>worst(g,x,d.s3)[0],d.s3,5000),[,th]=worst(g,s1,d.s3);return[s1,th,(s1-d.s3)/2*Math.sin(2*rad(th))]}],
+'28-earth-pressure':[
+ d=>{const W=d.g*d.H*d.H/2,Pa=wedge(W,d.f,1),Pp=wedge(W,d.f,-1);return[Pa,Pp,integ(z=>Pa*2*z/d.H**2*(d.H-z),0,d.H)]},
+ d=>{const K=wedge(1,d.f,1),n=6000,h=d.H/n;let s=0,w=0,v=d.q;for(let i=0;i<n;i++){const z=(i+.5)*h,y=z>d.dw?d.gs-9.81:d.g;v+=y*h/2;s+=K*v*h;v+=y*h/2;w+=9.81*Math.max(0,z-d.dw)*h}return[s,w,s+w]},
+ // 牆切成水平薄片，逐片算重量與對前趾的力矩
+ d=>{const n=2000,h=d.H/n;let W=0,M=0;for(let i=0;i<n;i++){const y=(i+.5)*h,w=d.B-(d.B-d.a)*y/d.H,q=w*h*d.gc;W+=q;M+=q*(d.B-w/2)}const Pa=wedge(d.g*d.H*d.H/2,d.f,1);return[W,M/(Pa*d.H/3),d.mu*W/Pa]}],
+'29-bearing-capacity':[
+ d=>{const [c,q,g]=NT[d.f],s=d.g*d.D,u=d.c*c+s*q+d.g1*d.B*g/2;return[u,u/3+s*2/3]},
+ d=>{const [,q,g]=NT[d.f],F=1+.1*wedge(1,d.f,-1),s=d.g*d.D,u=F*(s*q+d.g*d.B*g/2);return[F,u,(u/3+s*2/3)*d.B**2]},
+ d=>{const s=d.g*d.D,n=5.3*d.cu*(1+.2*d.B/d.L);return[n+s,n*d.B*d.L/(d.Q-s*d.B*d.L)]}],
+'30-rc-beam':[
+ d=>{const q=fiber(d,d.As);return[q.a,q.et*1000,q.phi*q.M]},
+ d=>{const As=root0(x=>.9*fiber(d,x).M-d.Mu,.1,.0214*d.b*d.d);return[fiber(d,As).a,As,d.b*d.d*Math.max(14,.8*d.fc**.5)/d.fy]},
+ d=>{const q=fiber(d,d.As);return[q.et*1000,q.phi,q.phi*q.M]}]
 };
 const clean=(s,msg)=>assert.ok(!/NaN|undefined|Infinity|null/.test(s),`${msg} 出現異常文字：${s.match(/.{0,40}(NaN|undefined|Infinity|null).{0,20}/)?.[0]}`);
 
@@ -279,6 +323,13 @@ test('逐步例題：答案獨立重算',()=>{
  Object.assign(want,{'19-influence-beam':[i19(4)[2],i19(7)[2],20*i19(7)[2],i19(4.0001)[1],15*integ(x=>Math.max(0,i19(x)[1]),0,10)],'20-influence-truss':[.25,l4('CD','C'),l4('IJ','D'),l4('ID','C'),l4('CI','C'),l4('IJ','G'),l4('FL','F')],
   '21-frame':[th/ps,ps,th,fr.M('AB'),fr.M('BC')],'22-soil-phases':[.4,.4/2.7*100,(26.487+3.924)/1.8,(26.487+7.848)/1.8,(26.487+7.848)/1.8-9.81],'23-effective-stress':[51,s7.s,s7.u,s7.s-s7.u,s7.s-s7.u+20],
   '24-seepage':[Ls[0]/100,Ls.reduce((s,v)=>s+v,0)/100,q*Ls[0],q*Ls[1],4-q*(Ls[0]+Ls[1]),q*1000]});
+ // 壓密、剪力、土壓力、承載力、RC 梁
+ const c9=(a,b,sc)=>squash(a,b,sc,.36,.06)/1.9*4000,T5=root0(x=>uT(x)-50,0,1),T9=root0(x=>uT(x)-90,0,2),cv=T5*36/2,t9=T9*36/cv,mv=.02/cv,p7=Math.atan(worst((s,t)=>t/s,300,100)[0])*180/Math.PI,th7=worst((s,t)=>t/s,300,100)[1],K=wedge(1,30,1),rc=fiber({b:30,d:54,fc:280,fy:4200},20.28);
+ Object.assign(want,{'25-consolidation-settlement':[180,c9(80,120,120),c9(120,180,120),c9(80,180,120)],'26-consolidation-time':[6,cv,mv*1000,mv*3000,mv*1500,t9,.03/1.75*600*integ(x=>1/x/Math.LN10,t9,t9+15)],
+  '27-shear-strength':[300,200,p7,th7,300*Math.cos(rad(th7))**2+100*Math.sin(rad(th7))**2],'28-earth-pressure':[K,K*90,integ(z=>K*18*z,0,5),integ(()=>K*10,0,5),integ(z=>K*(18*z+10)*(5-z),0,5)],
+  '29-bearing-capacity':[10*NT[30][0],27*NT[30][1],18*NT[30][2],153+264.6+118.8,(153+264.6+118.8)/3+18],'30-rc-beam':[20.28*4.2,rc.a,rc.a/.85,rc.et*1000,rc.M,rc.phi*rc.M]});
+ // 考題附的 U–Tv 公式是近似式，跟理論級數解相差要在 1.5% 以內
+ for(const U of [30,50,60,70,90]){const T=root0(x=>uT(x)-U,0,3);let s=0;for(let m=0;m<200;m++){const M=Math.PI*(2*m+1)/2;s+=2/M/M*Math.exp(-M*M*T)}close(100*(1-s),U,.015*U,`壓密度 ${U}%`)}
  // 第 21 課講解的 114 年第三題：P 相同、每段 4 m 時，C 不轉、固定端彎矩都是 2P
  const e3=frameFE({n:{A:[0,0],B:[4,0],E:[12,0],C:[4,4],D:[12,4]},m:['AB','BE','BC','CD'],fix:{A:'l',E:'r',D:'r'},hinge:['B'],P:{CD:10,BE:10}});close(e3.M('AB'),-20,.05,'第三題 AB');close(e3.M('DC'),20,.05,'第三題 DC');close(e3.M('EB'),20,.05,'第三題 EB');
  for(const l of Lessons.all)l.guide.steps.forEach((s,i)=>{close(s.answer,want[l.id][i],Math.max(.006,Math.abs(want[l.id][i])*2e-3),`${l.id} 第 ${i+1} 步`);for(const t of s.traps??[])assert.equal(Grader.grade(String(t.v),s).state,'no')});
