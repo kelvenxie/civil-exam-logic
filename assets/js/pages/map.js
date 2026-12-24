@@ -5,14 +5,16 @@ const show=()=>{
  const st=Progress.load(),due=Scheduler.due(st,Scheduler.dayStr()).length,id=Scheduler.nextLesson(st,ids),next=id&&Lessons.get(id);
  const done=ids.filter(i=>Scheduler.lesson(st,i).passed).length;
  $('today').innerHTML=storageNote()+(due?`<a class="btn" href="review.html">先複習 ${due} 題錯題</a>`:'')
-  +(next?`<a class="btn ${due?'ghost':''}" href="lesson.html?id=${id}${Scheduler.lesson(st,id).steps?'#practice':''}">${Scheduler.lesson(st,id).tries||Scheduler.lesson(st,id).steps?'繼續':'開始'}第 ${next.no} 課：${next.title}</a>`:'<p>第一批 6 課全部過關。</p>');
+  +(next?`<a class="btn ${due?'ghost':''}" href="lesson.html?id=${id}${Scheduler.lesson(st,id).steps?'#practice':''}">${Scheduler.lesson(st,id).tries||Scheduler.lesson(st,id).steps?'繼續':'開始'}第 ${next.no} 課：${next.title}</a>`:'<p>目前的課程全部過關。</p>');
  $('done').textContent=`已過關 ${done} / ${ids.length} 課`;
  $('bar').style.width=`${done/ids.length*100}%`;
- $('list').innerHTML=Lessons.all.map(l=>{
+ const row=l=>{
   const s=Scheduler.lesson(st,l.id),open=Scheduler.unlocked(st,ids,l.id),state=s.passed?'已過關':!open?'未解鎖':l.id===id?'進行中':'可學習';
   const inner=`<span class="no">${l.no}</span><span class="what"><b>${l.title}</b><small>${l.goal}</small><small>約 ${l.mins} 分鐘${s.tries?`　答對 ${s.right} / ${s.tries} 題`:''}</small></span><span class="state">${state}</span>`;
   return `<li data-state="${s.passed?'done':!open?'locked':'open'}">${open?`<a href="lesson.html?id=${l.id}">${inner}</a>`:`<div>${inner}</div>`}</li>`;
- }).join('');
+ };
+ // 依單元分段列出
+ $('units').innerHTML=Lessons.units().map(u=>`<h2>${u}</h2><ol class="map">${Lessons.all.filter(l=>l.unit===u).map(row).join('')}</ol>`).join('');
 };
 $('export').addEventListener('click',Progress.exportFile);
 $('import').addEventListener('change',async e=>{

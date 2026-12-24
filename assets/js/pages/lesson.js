@@ -61,7 +61,7 @@ else if(!Scheduler.unlocked(Progress.load(),ids,L.id)){
   const p=$('p-practice'),head=el('div','streak'),area=el('div');p.append(head,area);
   const status=()=>{
    const s=Scheduler.lesson(Progress.load(),L.id),n=Math.min(s.streak,Scheduler.PASS);
-   head.innerHTML=`<p><span class="dots" aria-hidden="true">${[0,1,2].map(i=>`<i class="${i<n?'on':''}"></i>`).join('')}</span>連續答對 <b>${n}</b> / 3</p><p class="note">${s.passed?`已過關（${s.passed}）。${after?'可以繼續練習，或前往下一課。':'第一批課程全部完成。'}`:'三種題型各對一次就過關。答錯會重新累計，但數字會換新。'}</p>${s.passed&&after?`<p class="onward"><a class="btn" href="lesson.html?id=${after.id}">第 ${after.no} 課：${after.title}</a></p>`:''}`;
+   head.innerHTML=`<p><span class="dots" aria-hidden="true">${[0,1,2].map(i=>`<i class="${i<n?'on':''}"></i>`).join('')}</span>連續答對 <b>${n}</b> / 3</p><p class="note">${s.passed?`已過關（${s.passed}）。${after?'可以繼續練習，或前往下一課。':'目前的課程全部完成。'}`:'三種題型各對一次就過關。答錯會重新累計，但數字會換新。'}</p>${s.passed&&after?`<p class="onward"><a class="btn" href="lesson.html?id=${after.id}">第 ${after.no} 課：${after.title}</a></p>`:''}`;
   };
   const ask=()=>{
    area.replaceChildren();

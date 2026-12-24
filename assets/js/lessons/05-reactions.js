@@ -3,7 +3,7 @@
 const {num,figure,solve,FIG_H}=Beam;
 const fig=(b,aria,opt)=>({h:FIG_H,aria,draw:W=>figure(W,b,opt)});
 Lessons.add({
-id:'05-reactions',no:5,title:'支承反力',goal:'任何簡支梁、外伸梁，都能用三條平衡方程式求出支承反力。',mins:55,
+id:'05-reactions',no:5,unit:'力學的地基',title:'支承反力',goal:'任何簡支梁、外伸梁，都能用三條平衡方程式求出支承反力。',mins:55,
 see:`
 <h3>物體不動，代表三件事同時成立</h3>
 <div class="f"><b class="a">Σ</b>F<sub>x</sub> = 0　<b class="a">Σ</b>F<sub>y</sub> = 0　<b class="a">Σ</b>M = 0</div>

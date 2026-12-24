@@ -19,6 +19,27 @@ function statics(b){
  return {R:sup.map(s=>s[1]),Mfix,V,M};
 }
 const rad=d=>d*Math.PI/180;
+// 獨立的斷面計算：切成 0.05 cm 薄條逐條加總（不用平行軸定理）
+function slices(rs){
+ const H=Math.max(...rs.map(r=>r.y+r.h)),h=.05,n=Math.round(H/h),st=[];
+ for(let i=0;i<n;i++){const y=(i+.5)*h;st.push([y,rs.reduce((s,r)=>s+(y>r.y&&y<r.y+r.h?(r.hole?-r.b:r.b):0),0)*h])}
+ const A=st.reduce((s,q)=>s+q[1],0),yb=st.reduce((s,q)=>s+q[0]*q[1],0)/A,I=st.reduce((s,q)=>s+(q[0]-yb)**2*q[1],0);
+ return {A,yb,H,I,Q:y=>st.reduce((s,q)=>s+(q[0]>y?(q[0]-yb)*q[1]:0),0),width:y=>rs.reduce((s,r)=>s+(y>r.y&&y<r.y+r.h?r.b:0),0)};
+}
+// 獨立的撓度計算：彎矩除以 EI，數值積分兩次，再套邊界條件。回傳 mm
+function deflect(b,E,I){
+ const s=statics({...b,udl:(b.udl??[])}),n=240,h=b.L/n;let th=0,v=0;const ys=[0];
+ for(let i=0;i<n;i++){const k=s.M((i+.5)*h)/(E*1e6*I*1e-8);v+=th*h+k*h*h/2;th+=k*h;ys.push(v)}   // kN·m ÷ kN·m²
+ const down=i=>b.fix?-ys[i]:-(ys[i]-ys[n]*i/n);
+ return 1000*(b.fix?down(n):down(n/2));
+}
+// 應力轉換：用力的平衡（餘弦投影）逐角度計算，不用莫耳圓公式
+const plane=(d,th)=>{const c=Math.cos(rad(th)),s=Math.sin(rad(th)),tx=d.x*c+d.t*s,ty=d.t*c+d.y*s;return{n:tx*c+ty*s,t:-tx*s+ty*c}};
+const scan=d=>{
+ // 先每 0.5 度粗掃，再到最佳點附近細掃
+ const best=f=>{let m=[-1e9,0];const go=(lo,hi,st)=>{for(let a=lo;a<=hi;a+=st){const v=f(plane(d,a));if(v>m[0])m=[v,a]}};go(-90,90,.5);go(m[1]-.5,m[1]+.5,.002);return m};
+ const hi=best(p=>p.n),lo=best(p=>-p.n);return{hi,lo:[-lo[0],lo[1]],tm:best(p=>Math.abs(p.t))[0]};
+};
 // 每課每題型的獨立驗算，回傳各格的期望值
 const CHECK={
 '01-units-trig':[
@@ -41,7 +62,29 @@ const CHECK={
  ...[0,1].map(i=>d=>{const s=statics(d.beam),L=d.beam.L;
   // 二分法找 V 由正變負的位置
   let a=1e-9,b=L-1e-9;for(let k=0;k<50;k++){const m=(a+b)/2;s.V(m)>0?a=m:b=m}
-  return[s.R[0],a,s.M(a)]})]
+  return[s.R[0],a,s.M(a)]})],
+'07-axial-torsion':[
+ d=>{const A=4*integ(x=>Math.sqrt(d.d*d.d/4-x*x),0,d.d/2,4000),s=d.P*1000/A;return[s,s/200000*d.L*1000]},
+ d=>{const J=integ(x=>2*Math.PI*x**3,d.d/2,d.D/2),g=d.T*1e6/(80000*J);return[80000*g*d.D/2,g*d.L*1000*180/Math.PI]},
+ d=>{let a=0,b=.1;for(let k=0;k<60;k++){const e=(a+b)/2;(200000*d.As+25000*d.Ac)*e<d.P*1000?a=e:b=e}return[200000*a*d.As/1000,25000*a]}],
+'08-section-properties':[
+ ...[0,1].map(()=>d=>{const s=slices(d.rs);return[s.I,s.I/(s.H/2)]}),
+ d=>{const s=slices(d.rs);return[s.yb,s.I]}],
+'09-bending-stress':[
+ d=>{const s=slices(d.rs),M=statics(d.beam).M(d.beam.L/2);return[M,M*1e6*(s.H-s.yb)*10/(s.I*1e4)]},
+ d=>{const s=slices(d.rs),f=y=>d.M*1e6*(s.yb-y)*10/(s.I*1e4);return[f(0),f(s.H)]},
+ // 把 P 換成底面線性應力 a+bx，用合力與合力矩平衡反推
+ d=>{const h=d.h*10,b=d.b*10,a=-d.P*1000/(b*h),k=-d.P*1000*d.e*10/integ(x=>b*x*x,-h/2,h/2);return[a+k*h/2,a-k*h/2]}],
+'10-shear-stress':[
+ d=>{const s=slices(d.rs),V=statics(d.beam).R[0];return[V,V*1000*s.Q(s.yb)*1e3/(s.I*1e4*s.width(s.yb)*10)]},
+ ...[0,1].map(()=>d=>{const s=slices(d.rs),y=s.yb+d.y,Q=s.Q(y);return[Q,d.V*1000*Q*1e3/(s.I*1e4*s.width(y)*10)]})],
+'11-mohr-circle':[
+ d=>{const s=scan(d);return[s.hi[0],s.lo[0]]},
+ d=>{const s=scan(d);return[s.tm,s.hi[1]]},
+ d=>{const p=plane(d,d.th);return[p.n,p.t]}],
+'12-beam-deflection':[
+ d=>{const v=deflect(d.beam,d.E,slices([{b:d.b,h:d.h,y:0}]).I);return[v,d.beam.L*1000/v]},
+ ...[0,1].map(()=>d=>{const I=slices([{b:d.b,h:d.h,y:0}]).I;return[deflect({...d.beam,udl:[]},d.E,I),deflect(d.beam,d.E,I)]})]
 };
 const clean=(s,msg)=>assert.ok(!/NaN|undefined|Infinity|null/.test(s),`${msg} 出現異常文字：${s.match(/.{0,40}(NaN|undefined|Infinity|null).{0,20}/)?.[0]}`);
 
@@ -78,7 +121,12 @@ test('逐步例題：答案獨立重算',()=>{
  const want={'01-units-trig':[Math.sqrt(2500-625),25,1e4,5e4,5],'02-slope-derivative':[y(2),y(3)-y(2),(y(2.0001)-y(1.9999))/.0002,4,y(4)],
   '03-area-integral':[V(0),V(3),integ(V,0,3),integ(V,0,3),0],'04-moment-fbd':[12,1.5,s4.R[0],30,s4.Mfix],'05-reactions':[24,s5.R[1]*8,s5.R[1],s5.R[0],s5.R[0]],
   '06-shear-moment':[s6.R[1],s6.R[0],s6.V(1),s6.V(4),s6.M(2)]};
- for(const l of Lessons.all)l.guide.steps.forEach((s,i)=>{close(s.answer,want[l.id][i],.01,`${l.id} 第 ${i+1} 步`);for(const t of s.traps??[])assert.equal(Grader.grade(String(t.v),s).state,'no')});
+ const J=integ(x=>2*Math.PI*x**3,0,30),t=slices([{b:20,h:30,y:0},{b:40,h:10,y:30}]),r=slices([{b:30,h:50,y:0}]),m=scan({x:80,y:20,t:40}),df=h=>deflect({L:6,sup:[0,6],udl:[{w:10,a:0,b:6}]},25,slices([{b:30,h,y:0}]).I);
+ const part=(b,y0,y1)=>integ(y=>b*(y-t.yb)**2,y0,y1),sg=y=>50e6*(t.yb-y)*10/(t.I*1e4);
+ Object.assign(want,{'07-axial-torsion':[60000/300,200/2e5*1000,2,J/1e6,2e6*30/J],'08-section-properties':[t.A,t.A*t.yb,t.yb,part(20,0,30),part(40,30,40),t.I],
+  '09-bending-stress':[t.yb,t.H-t.yb,t.I/t.yb,sg(0),sg(t.H)],'10-shear-stress':[r.I,750,r.Q(25),1e5*r.Q(25)*1e3/(r.I*1e4*300),1],
+  '11-mohr-circle':[50,m.tm,m.hi[0],m.lo[0],m.hi[1]],'12-beam-deflection':[r.I,r.I/1e5,25000*r.I*1e4/1e13,df(50),df(100)]});
+ for(const l of Lessons.all)l.guide.steps.forEach((s,i)=>{close(s.answer,want[l.id][i],Math.max(.006,Math.abs(want[l.id][i])*2e-3),`${l.id} 第 ${i+1} 步`);for(const t of s.traps??[])assert.equal(Grader.grade(String(t.v),s).state,'no')});
 });
 test('互動圖在滑桿兩端都畫得出來',()=>{
  for(const l of Lessons.all){

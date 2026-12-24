@@ -18,7 +18,7 @@ const two=(W,F1,x1,F2,x2,L)=>{
  return g+dim(x1,186)+dim(x2,212);
 };
 Lessons.add({
-id:'04-moment-fbd',no:4,title:'力矩與自由體圖',goal:'算得出一個力「轉動」的效果，並能把構件單獨畫出來、標齊所有力。',mins:50,
+id:'04-moment-fbd',no:4,unit:'力學的地基',title:'力矩與自由體圖',goal:'算得出一個力「轉動」的效果，並能把構件單獨畫出來、標齊所有力。',mins:50,
 see:`
 <h3>力矩＝力 × 垂直距離</h3>
 <div class="f">M = F × d</div>
