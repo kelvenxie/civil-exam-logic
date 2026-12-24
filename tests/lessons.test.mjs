@@ -1,7 +1,7 @@
 /* 題目驗算：每種題型跑 400 個種子，用獨立的數值方法核對答案 */
 import test from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';import path from 'node:path';
 import {root,lessonFiles} from './helpers.mjs';
-const {Lessons,Rand,Grader,Beam}=globalThis;
+const {Lessons,Rand,Grader,Beam,Survey,Steel}=globalThis;
 const N=400,close=(a,b,tol,msg)=>assert.ok(Math.abs(a-b)<=tol,`${msg}：答案 ${a}，驗算 ${b}`);
 
 // 中點法積分（獨立於教材的公式）
@@ -148,6 +148,14 @@ const lerp=(x,a,b,p,q)=>x<=a?p:p+(q-p)*(x-a)/(b-a);
 const eccf=(pts,V,X)=>{let n=0,sx=0,sy=0;for(const [x,y,l] of pts){n+=l;sx+=x*l;sy+=y*l}const cx=sx/n,cy=sy/n;let J=0;for(const [x,y,l] of pts)J+=((x-cx)**2+(y-cy)**2)*l;const M=V*(X-cx);let R=0;for(const [x,y] of pts)R=Math.max(R,Math.hypot(M*(y-cy)/J,V/n+M*(x-cx)/J));return{cx,J,R,n}};
 const weldPts=(b,h,n=4000)=>[...[0,h].flatMap(y=>Array.from({length:n},(_,i)=>[(i+.5)/n*b,y,b/n])),...Array.from({length:n},(_,i)=>[0,(i+.5)/n*h,h/n])];
 const tearF=(d,h)=>{const L=d.e+(d.n-1)*d.p,gv=L*d.t,nv=gv-(d.n-.5)*h*d.t,gt=d.c*d.t,nt=gt-h*d.t/2,rup=.6*d.Fu*nv+d.Fu*nt;return .75*Math.min(rup,d.Fu*nt>=.6*d.Fu*nv?.6*d.Fy*gv+d.Fu*nt:.6*d.Fu*nv+d.Fy*gt)};
+// 工程測量：坐標改用複數旋轉、誤差改用數值微分、曲線改用逐段前進，和課程的公式走不同的路
+const go=(p,az,s)=>{let u=0,v=1;for(let i=0;i<4;i++){const c=Math.cos(rad(az/4)),k=Math.sin(rad(az/4));[u,v]=[u*c+v*k,v*c-u*k]}return[p[0]+s*u,p[1]+s*v]};
+const bear=(a,b)=>{let lo=0,at=1e9;const x=b[0]-a[0],y=b[1]-a[1];for(const st of [1,.01,1e-4,1e-6]){const c=at===1e9?180:lo;const n=at===1e9?180:110;let bs=-1e18,ba=0;for(let i=-n;i<=n;i++){const q=rad(c+i*st),v=x*Math.sin(q)+y*Math.cos(q);if(v>bs){bs=v;ba=c+i*st}}lo=ba;at=0}return(lo+360)%360};
+const spread=(f,xs,ss)=>Math.sqrt(xs.reduce((s,x,i)=>{const h=Math.max(1e-6,Math.abs(x)*1e-5),g=k=>f(xs.map((v,j)=>j===i?v+k*h:v));return s+((g(1)-g(-1))/(2*h)*ss[i])**2},0));
+// 圓弧：沿曲線走 l，用很多小段直線加總
+const walk=(l,kap,n=4000)=>{let x=0,y=0,q=0;const h=l/n;for(let i=0;i<n;i++){q+=kap((i+.5)*h)*h/1;const m=q-kap((i+.5)*h)*h/2;x+=Math.cos(m)*h;y+=Math.sin(m)*h}return[x,y]};
+const fan=p=>Math.abs(p.slice(1,-1).reduce((s,q,i)=>{const r=p[i+2],o=p[0];return s+(q[0]-o[0])*(r[1]-o[1])-(r[0]-o[0])*(q[1]-o[1])},0))/2;
+const lsq=(xs,ps)=>{const g=x=>xs.reduce((s,v,i)=>s+ps[i]*(x-v),0),x=root0(g,Math.min(...xs)-1,Math.max(...xs)+1);return[x,Math.sqrt(xs.reduce((s,v,i)=>s+ps[i]*(x-v)**2,0)/(xs.length-1)/ps.reduce((a,b)=>a+b))]};
 const CHECK={
 '01-units-trig':[
  d=>[d.fc*9.80665/100,d.P*1000*9.80665/1000],               // kgf/cm² → N/mm²；tf → kN
@@ -327,7 +335,33 @@ const CHECK={
   d=>{const w=2*d.l*Math.min(.45*4.9*d.a*Math.cos(Math.PI/4),.54*d.Fy*d.t,.45*d.Fu*d.t),z=d.l/d.b,U=z>=2?1:z>=1.5?.87:.75;return[w,U,Math.min(w,.9*d.Fy*d.b*d.t,.75*d.Fu*U*d.b*d.t)]},
   // 合力矩為零：把拉力與端部銲道對肢背取力矩，求出肢尖銲長
   d=>{const q=Math.min(.45*4.9*d.a*Math.cos(Math.PI/4),.54*2.4*d.t),e=d.end?d.B:0,t=(d.Tu*d.c/q-e*d.B/2)/d.B;return[q,d.Tu/q-e-t,t]},
-  d=>{const q=eccf(weldPts(d.b,d.h),d.V,d.b+d.s);return[q.cx,q.J,q.R]}]
+  d=>{const q=eccf(weldPts(d.b,d.h),d.V,d.b+d.s);return[q.cx,q.J,q.R]}],
+ '43-coordinates':[
+  d=>[Math.sqrt((d.A[0]-d.B[0])**2+(d.A[1]-d.B[1])**2),bear(d.A,d.B)],
+  d=>{const h=d.s*Math.cos(rad(90-d.z));return[h,...go(d.A,(d.z0+d.h)%360,h)]},
+  d=>{const e=rad(90-d.z);return[d.s*Math.cos(e),d.s*Math.sin(e),d.H+d.i+d.s*Math.sin(e)-d.t]}],
+ '44-errors':[
+  d=>{const p=d.K.map(v=>1/v),[x,s]=lsq(d.k.map((v,i)=>v+d.h[i]),p);return[x,Math.sqrt(1/d.K.reduce((a,v)=>a+1/(d.c*d.c*v),0)),s*1000]},
+  d=>{const f={cyl:([a,b])=>integ(()=>Math.PI*a*a,0,b,10),rec:([a,b])=>a*b,tri:([a,b])=>integ(x=>b*x/a,0,a,200)}[d.k];return[f([d.a,d.b]),spread(f,[d.a,d.b],[d.sa/1000,d.sb/1000])]},
+  d=>{const sd=Math.sqrt(d.a**2+(d.b*d.d/1000)**2),sa=d.sa/3600,f=k=>v=>1000*v[0]*(k?Math.cos(rad(v[1])):Math.sin(rad(v[1])));return[sd,1000*d.d*rad(sa),...[0,1].map(k=>spread(f(k),[d.d,d.az],[sd/1000,sa]))]}],
+ '45-leveling':[
+  d=>[1,2,3].map(n=>d.H+d.bs.slice(0,n).reduce((a,b)=>a+b)-d.fs.slice(0,n).reduce((a,b)=>a+b)),
+  d=>{const t=Math.tan(rad(d.e/3600))*d.k,a=200*d.p,b=200*d.q;return[a,b,d.mb-d.mf+(a-b)*t]},
+  d=>{const s=d.d.reduce((a,b)=>a+b),w=d.A+s-d.B,K=d.L.reduce((a,b)=>a+b),v=d.d.map((x,i)=>x-w*d.L[i]/K);return[w*1000,d.C*K**.5,d.A+v[0],d.B-v[2]]}],
+ '46-traverse':[
+  d=>{const n=d.o.length,w=d.o.reduce((a,b)=>a+b)-(n-2)*180,c=d.o.map(v=>v-w/n),f=(z,a)=>((z-180-a)%360+720)%360;const b=f(d.z,c[1]);return[w*3600,c[1],b,f(b,c[2])]},
+  d=>{const S=d.L.reduce((a,b)=>a+b),f=[0,1].map(k=>d.d.reduce((s,v)=>s+v[k],0));return[...f,S/Math.hypot(...f),...[0,1].map(k=>{let v=d.A[k];for(const i of [3,2,1])v-=d.d[i][k]-f[k]*d.L[i]/S;return v})]},
+  // 兩條視線直接解聯立方程式
+  d=>{const z=bear(d.A,d.B),u=go([0,0],(z+d.sd*d.al+360)%360,1),v=go([0,0],(z+180-d.sd*d.be+360)%360,1),x=d.B[0]-d.A[0],y=d.B[1]-d.A[1],s=(x*v[1]-y*v[0])/(u[0]*v[1]-u[1]*v[0]);return[s,d.A[0]+s*u[0],d.A[1]+s*u[1]]}],
+ '47-curves':[
+  d=>{const h=rad(d.I/2),t=d.R*Math.sin(h)/Math.cos(h),L=integ(()=>d.R,0,2*h,10);return[t,L,d.ip-t-d.k*1000,d.ip-t+L-d.k*1000]},
+  d=>{const [x,y]=walk(d.p-d.b,()=>1/d.R);return[Math.atan2(y,x)*180/Math.PI,Math.hypot(x,y),x,y]},
+  d=>{const [x,y]=walk(d.l,s=>s/d.l/d.R),p=go(go(d.E,d.z,x),(d.z+90*d.sd+360)%360,y);close(d.x,x,.002,'克羅梭 x');close(d.y,y,.002,'克羅梭 y');return[(d.R*d.l)**.5,Math.atan2(y,x)*180/Math.PI,...p]}],
+ '48-area-gnss':[
+  d=>[fan(d.p),fan(d.p)*.3025],
+  d=>{const a=d.d.map(h=>integ(y=>d.b+2*d.m*y,0,h,200));return[a[0],integ(x=>x<d.L?a[0]+(a[1]-a[0])*x/d.L:a[1]+(a[2]-a[1])*(x/d.L-1),0,2*d.L,2000),integ(x=>{const u=x/d.L;return a[0]*(u-1)*(u-2)/2-a[1]*u*(u-2)+a[2]*u*(u-1)/2},0,2*d.L,2000)]},
+  // 協方差用全等式：Var(H + N) = Var(h)
+  d=>{const s=spread(([a,b])=>a-b,[d.h,d.N],[d.a,d.b]),c=(d.a**2-s*s-d.b**2)/2;return[d.h-d.N,s,c,c/s/d.b]}]
 };
 const clean=(s,msg)=>assert.ok(!/NaN|undefined|Infinity|null/.test(s),`${msg} 出現異常文字：${s.match(/.{0,40}(NaN|undefined|Infinity|null).{0,20}/)?.[0]}`);
 
@@ -343,7 +377,7 @@ for(const l of Lessons.all){
    const seed=Rand.hash(`t|${l.id}|${gi}|${i}`),q=g.make(Rand.make(seed)),want=CHECK[l.id][gi](q.data),tag=`種子 ${seed}`;
    assert.equal(want.length,q.fields.length);
    q.fields.forEach((f,k)=>{
-    close(f.answer,want[k],Math.max(1e-3,Math.abs(want[k])*2e-3),`${tag} 第 ${k+1} 格`);
+    close(f.answer,want[k],f.tol?f.tol/2:Math.max(1e-3,Math.abs(want[k])*2e-3),`${tag} 第 ${k+1} 格`);
     // 照指定小數位四捨五入後填入，要判為正確
     assert.equal(Grader.grade(f.answer.toFixed(f.d),f).state,'ok',`${tag} 四捨五入後被判錯`);
     assert.equal(Grader.grade(Beam.num(f.answer,f.d),f).state,'ok');
@@ -415,11 +449,17 @@ test('逐步例題：答案獨立重算',()=>{
   '40-steel-beam':[g5.Fy*g5.Zx/100,2.8*g5.Sx/100,Math.min(81.2,ltbx),lpx,Math.min(ltbx,lerp(9.97,lpx,lrx,81.2,58.8)),lerp(9.97,lpx,lrx,3.5*6.82,3.5*4.47)],
   '41-bolts':[.75*4*3.8,4-2.35/2,.75*1.2*(4-2.35/2)*1.2*4.1,6*.75*4*3.8,1.13*.33*19.9*6],
   '42-weld':[.6*Math.cos(Math.PI/4),qf,.54*2.4*.9,Lw,Lw-Lw*3.53/13,Lw*3.53/13]});
+ // 工程測量
+ const sA=[200,50],sB=[783,156],zc=(bear(sA,sB)+155.5)%360,hc=300*Math.cos(rad(5.25)),pc=go(sA,zc,hc),sd14=Math.sqrt(10),q14=k=>spread(v=>1000*v[0]*(k?Math.cos(rad(v[1])):Math.sin(rad(v[1]))),[100,120],[sd14/1000,10/3600]),p14=go([100,100],120,100);
+ const o7=[125.35,133.26,118.63,92.38,120.98,129.5],w7=o7.reduce((a,b)=>a+b)-720,cd7=118.93+180-(118.63-w7/6),t8=Math.tan(rad(62)),sb8=28.52*Math.sin(rad(79))/Math.sin(rad(56)),e9=Math.tan(rad(30/3600)),pv=([a,b,c])=>10/6*(a+4*b+c);
+ Object.assign(want,{'43-coordinates':[bear(sA,sB),zc,hc,...pc],'44-errors':[sd14,1e5*rad(10/3600),...p14,q14(0),q14(1)],
+  '45-leveling':[17.6,50,17600*e9,50000*e9,.95-1.01+(17.6-50)*e9],'46-traverse':[720+w7,720,118.63-w7/6,cd7,cd7+180-(92.38-w7/6)],
+  '47-curves':[(180-135)+(180-101),sb8,(18.16+sb8)/t8,70*t8,321.34-70*t8+18.16+sb8,walk(1,()=>0)[0]*70*rad(124)],'48-area-gnss':[pv([10,15,13]),(pv([10,15.1,13])-pv([10,14.9,13]))/2,spread(pv,[10,15,13],[.1,.1,.1]),5*(12.5+14)]});
  // 考題附的 U–Tv 公式是近似式，跟理論級數解相差要在 1.5% 以內
  for(const U of [30,50,60,70,90]){const T=root0(x=>uT(x)-U,0,3);let s=0;for(let m=0;m<200;m++){const M=Math.PI*(2*m+1)/2;s+=2/M/M*Math.exp(-M*M*T)}close(100*(1-s),U,.015*U,`壓密度 ${U}%`)}
  // 第 21 課講解的 114 年第三題：P 相同、每段 4 m 時，C 不轉、固定端彎矩都是 2P
  const e3=frameFE({n:{A:[0,0],B:[4,0],E:[12,0],C:[4,4],D:[12,4]},m:['AB','BE','BC','CD'],fix:{A:'l',E:'r',D:'r'},hinge:['B'],P:{CD:10,BE:10}});close(e3.M('AB'),-20,.05,'第三題 AB');close(e3.M('DC'),20,.05,'第三題 DC');close(e3.M('EB'),20,.05,'第三題 EB');
- for(const l of Lessons.all)l.guide.steps.forEach((s,i)=>{close(s.answer,want[l.id][i],Math.max(.006,Math.abs(want[l.id][i])*2e-3),`${l.id} 第 ${i+1} 步`);for(const t of s.traps??[])assert.equal(Grader.grade(String(t.v),s).state,'no')});
+ for(const l of Lessons.all)l.guide.steps.forEach((s,i)=>{close(s.answer,want[l.id][i],s.tol?s.tol/2:Math.max(.006,Math.abs(want[l.id][i])*2e-3),`${l.id} 第 ${i+1} 步`);for(const t of s.traps??[])assert.equal(Grader.grade(String(t.v),s).state,'no')});
 });
 test('鋼結構：斷面性質與挫屈公式對照理論和考題數值',()=>{
  const near=(a,b,p,m)=>close(a,b,Math.abs(b)*p,m),q=Steel.hsec({d:43.4,b:29.9,tw:1,tf:1.5});
@@ -436,6 +476,20 @@ test('鋼結構：斷面性質與挫屈公式對照理論和考題數值',()=>{
  // 兩條受壓公式在交界處要接得上
  near(Steel.fcr(1.4999*Math.PI*Math.sqrt(E/2.4),2.4).F,Steel.fcr(1.5001*Math.PI*Math.sqrt(E/2.4),2.4).F,.002,'LRFD 交界');
  const Cc=Steel.asd(50,2.4).Cc;near(Steel.asd(Cc*.99999,2.4).Fa,Steel.asd(Cc*1.00001,2.4).Fa,.001,'ASD 交界');
+});
+test('工程測量：共用工具與歷屆考題數值',()=>{
+ assert.equal(Survey.dms(79.695154),'79°41′43″');assert.equal(Survey.dms(-0.99999),'−1°00′00″');assert.equal(Survey.dms(6.106165,1),'6°06′22.2″');
+ for(const az of [0,37,90,143,180,251,270,359.5]){const p=Survey.fwd([100,200],az,250);close(Survey.inv([100,200],p).az,az,1e-6,'正反算');close(Survey.inv([100,200],p).s,250,1e-9,'正反算')}
+ // 112 年第二題：先驗 9.7 mm、最或是值 19.499 m、後驗 12.0 mm
+ const q=Survey.wmean([19.513,19.481,19.475],[1/.4,1/.9,1/1.6]);close(q.x,19.499,5e-4,'112 年 P');close(20/Math.sqrt(q.p),9.717,.001,'先驗');close(q.sx*1000,11.95,.01,'後驗');
+ // 111 年第一題給的克羅梭坐標（R = 250、ℓ = 160）
+ const [x,y]=Survey.cloth(200,160);close(x,158.369,.002,'克羅梭 x');close(y,16.942,.002,'克羅梭 y');
+});
+test('批改：度分秒與固定容許誤差',()=>{
+ for(const s of ['79°41′43″','79°41\'43"','79° 41′ 43″','79度41分43秒'])close(Grader.parse(s),79.695278,1e-6,s);
+ close(Grader.parse('-5°30′'),-5.5,1e-9,'負角度');assert.equal(Grader.parse('79°abc'),null);assert.equal(Grader.parse('12′'),null);
+ const f={answer:186.6025,d:3,tol:.005};assert.equal(Grader.grade('186.603',f).state,'ok');assert.equal(Grader.grade('186.9',f).state,'no');
+ assert.equal(Grader.grade('186.9',{answer:186.6025,d:3}).state,'ok','沒有指定 tol 時維持原本 0.5%');
 });
 test('互動圖在滑桿兩端都畫得出來',()=>{
  for(const l of Lessons.all){
