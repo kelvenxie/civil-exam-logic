@@ -140,6 +140,14 @@ const cut=(d,s)=>{let n=0;for(let i=0;i<4000;i++){const o=(i+.5)/4000*s;n+=Math.
 const ieff=(M,d)=>{const r=Math.min(1,2*d.Mcr/3/M)**2;return M<=2*d.Mcr/3?d.Ig:1/(r/d.Ig+(1-r)/d.Icr)};
 const sag=(w,L,E,I)=>2*integ(x=>w*x*(L-x)/2*x/2,0,L/2,1000)*1e5*1e4/(E*I);
 // 每課每題型的獨立驗算，回傳各格的期望值
+// 鋼結構：斷面用切片積分；挫屈改用尤拉應力 Fe 的寫法；彈性分析直接對每支螺栓或每小段銲道求和
+const hsl=d=>{const h=d.d-2*d.tf,w=y=>y<d.tf||y>d.d-d.tf?d.b:d.tw,seg=(f,n=400)=>integ(f,0,d.tf,n)+integ(f,d.tf,d.d/2,n);return{A:2*seg(w),Z:2*seg(y=>w(y)*(d.d/2-y)),I:2*seg(y=>w(y)*(d.d/2-y)**2,2000),h}};
+const Es=2040,feul=s=>Math.PI**2*Es/s/s,lrfd=(s,Fy)=>{const e=feul(s);return Fy/e<=2.25?Fy*Math.exp(-.419*Fy/e):.877*e},asdF=(s,F)=>{const cc=Math.PI*Math.sqrt(2*Es/F),z=s/cc;return z<1?(F-F*F/4/feul(s))/(1.6666667+.375*z-.125*z*z*z):feul(s)*12/23};
+const lerp=(x,a,b,p,q)=>x<=a?p:p+(q-p)*(x-a)/(b-a);
+// 各點受力：pts＝[[x,y,長度或 1]…]，載重 V 往下、作用在 x = X；回傳形心、極慣性矩、最大合力
+const eccf=(pts,V,X)=>{let n=0,sx=0,sy=0;for(const [x,y,l] of pts){n+=l;sx+=x*l;sy+=y*l}const cx=sx/n,cy=sy/n;let J=0;for(const [x,y,l] of pts)J+=((x-cx)**2+(y-cy)**2)*l;const M=V*(X-cx);let R=0;for(const [x,y] of pts)R=Math.max(R,Math.hypot(M*(y-cy)/J,V/n+M*(x-cx)/J));return{cx,J,R,n}};
+const weldPts=(b,h,n=4000)=>[...[0,h].flatMap(y=>Array.from({length:n},(_,i)=>[(i+.5)/n*b,y,b/n])),...Array.from({length:n},(_,i)=>[0,(i+.5)/n*h,h/n])];
+const tearF=(d,h)=>{const L=d.e+(d.n-1)*d.p,gv=L*d.t,nv=gv-(d.n-.5)*h*d.t,gt=d.c*d.t,nt=gt-h*d.t/2,rup=.6*d.Fu*nv+d.Fu*nt;return .75*Math.min(rup,d.Fu*nt>=.6*d.Fu*nv?.6*d.Fy*gv+d.Fu*nt:.6*d.Fu*nv+d.Fy*gt)};
 const CHECK={
 '01-units-trig':[
  d=>[d.fc*9.80665/100,d.P*1000*9.80665/1000],               // kgf/cm² → N/mm²；tf → kN
@@ -294,7 +302,32 @@ const CHECK={
  // 中性軸：上下面積矩相等；慣性矩用積分；鋼筋應力由混凝土應變推
  d=>{const x=root0(x=>integ(y=>d.b*y,0,x)-d.n*d.As*(d.d-x),1,d.d),I=integ(y=>d.b*y*y,0,x,2000)+d.n*d.As*(d.d-x)**2,k=d.Ma*1e5/(I),f=d.n*k*(d.d-x);return[x,I,f,Math.min(84000/f,106400/f-2.5*d.cc)]},
  d=>{const M=w=>w*d.L**2/8,D=w=>sag(w,d.L,d.Ec,ieff(M(w),d));return[ieff(M(d.wD+d.wL),d),D(d.wD+d.wL),D(d.wD+d.wL)-D(d.wD)]},
- d=>{const xi=[[3,1],[6,1.2],[12,1.4],[60,2]].find(q=>q[0]===d.mo)[1],l=xi/(1+50*d.rho/100),a=l*(d.D+d.Lv*d.p/100);return[l,a,a+d.Lv]}]
+ d=>{const xi=[[3,1],[6,1.2],[12,1.4],[60,2]].find(q=>q[0]===d.mo)[1],l=xi/(1+50*d.rho/100),a=l*(d.D+d.Lv*d.p/100);return[l,a,a+d.Lv]}],
+ '37-steel-basics':[
+  d=>{const u=[[1.4,0],[1.2,1.6]].map(([a,b])=>a*d.D+b*d.L).sort((a,b)=>b-a)[0];return[u,u/d.Fy/.9,(d.D+d.L)/d.Fy/.6]},
+  d=>{const q=hsl(d);return[q.A,q.Z,q.Z*d.Fy/100]},
+  d=>[d.b/d.tf/2,17*d.Fy**-.5,37*(d.Fy-.7)**-.5,(d.d-2*d.tf)/d.tw]],
+ '38-tension':[
+  d=>{const net=d.t*(d.w-d.n*(d.d+.3));return[.9*d.Fy*d.w*d.t,net,Math.min(.9*d.Fy*d.w*d.t,.75*d.Fu*net)]},
+  d=>{const h=d.d+.3,w=2*(d.g+d.e),a=w-h-h,b=w-3*h+d.s**2/d.g/2;return[a,b,d.t*Math.min(a,b)]},
+  d=>{const h=d.d+.3,f=.75*d.Fu*(d.n>=3?.85:.75)*(d.Ag-h*d.t),b=tearF(d,h);return[f,b,Math.min(.9*d.Fy*d.Ag,f,b)]}],
+ '39-compression':[
+  d=>{const s=Math.max(d.L/d.rx,d.L/d.m/d.ry)*d.K*100;return[s,Math.sqrt(d.Fy/feul(s)),.85*d.A*lrfd(s,d.Fy)]},
+  d=>{const f=asdF(d.L*100/d.r,d.Fy);return[Math.sqrt(2*Math.PI**2*Es/d.Fy),f,f*d.A]},
+  d=>{let I=1e9;for(let q=0;q<180;q+=.25){const c=Math.cos(rad(q)),s=Math.sin(rad(q));I=Math.min(I,d.I*c*c+d.I*s*s-2*d.Ixy*s*c)}const r=Math.sqrt(I/d.A),k=d.bt*Math.sqrt(d.Fy),Q=k<=20?1:k<40?1.34-.017*k:1100/k**2,f=asdF(d.L/r,Q*d.Fy);return[r,Q,f,f*d.A]}],
+ '40-steel-beam':[
+  d=>{const Mp=d.Fy*d.Zx,Lp=80*d.ry*d.Fy**-.5,Cb=Math.min(2.3,(.3*d.k+1.05)*d.k+1.75);return[Lp,Cb,.009*Math.min(Mp,Cb*lerp(d.Lb,Lp,d.Lr,Mp,(d.Fy-.7)*d.Sx))]},
+  d=>{const s=d.Lb/d.ry,M=Math.min(d.Fy*d.Zx,d.Cb*d.Sx*Math.sqrt(2*(d.X1/s)**2+d.X2*(d.X1/s)**4))/100;return[s,M,.9*M]},
+  d=>{const p=17*d.Fy**-.5,q=37*(d.Fy-.7)**-.5,Mp=d.Fy*d.Zx,Mr=(d.Fy-.7)*d.Sx,a=Math.min(Mp,d.Cb*lerp(d.Lb,d.Lp,d.Lr,Mp,Mr)),b=lerp(d.l,p,q,Mp,Mr);return[a/100,Math.min(a,b)/100,Math.min(1.5*d.Fy*d.Sy,lerp(d.l,p,q,d.Fy*d.Zy,d.Fy*d.Sy))/100]}],
+ '41-bolts':[
+  d=>{const h=d.d+.15,s=.75*(d.thr?4:5)*d.A*d.N,b=L=>Math.min(.9*L,1.8*d.d)*d.t*d.Fu;let R=0;for(let i=0;i<d.c;i++)for(let j=0;j<d.rw;j++)R+=Math.min(s,b(i?d.p-h:d.e-h/2));return[s,b(d.e-h/2),R]},
+  d=>{const o=1.13*d.mu*d.Tb*d.N;let n=1;while(n*o<d.V)n++;const f=d.v2/d.A;return[o,n,.75*d.A*Math.min(7.5,9.8-2.5*f)]},
+  d=>{const p=[];for(let i=0;i<d.n;i++)p.push([0,i*d.p,1],[d.g,i*d.p,1]);const q=eccf(p,d.V,d.g/2+d.e);return[q.J,d.V/p.length,q.R]}],
+ '42-weld':[
+  d=>{const w=2*d.l*Math.min(.45*4.9*d.a*Math.cos(Math.PI/4),.54*d.Fy*d.t,.45*d.Fu*d.t),z=d.l/d.b,U=z>=2?1:z>=1.5?.87:.75;return[w,U,Math.min(w,.9*d.Fy*d.b*d.t,.75*d.Fu*U*d.b*d.t)]},
+  // 合力矩為零：把拉力與端部銲道對肢背取力矩，求出肢尖銲長
+  d=>{const q=Math.min(.45*4.9*d.a*Math.cos(Math.PI/4),.54*2.4*d.t),e=d.end?d.B:0,t=(d.Tu*d.c/q-e*d.B/2)/d.B;return[q,d.Tu/q-e-t,t]},
+  d=>{const q=eccf(weldPts(d.b,d.h),d.V,d.b+d.s);return[q.cx,q.J,q.R]}]
 };
 const clean=(s,msg)=>assert.ok(!/NaN|undefined|Infinity|null/.test(s),`${msg} 出現異常文字：${s.match(/.{0,40}(NaN|undefined|Infinity|null).{0,20}/)?.[0]}`);
 
@@ -374,11 +407,35 @@ test('逐步例題：答案獨立重算',()=>{
  Object.assign(want,{'31-doubly-beam':[10.14*(4.2-.238),dbl.a,eps(6,dbl.c),eps(64,dbl.c),dbl.M,dbl.phiM],'32-t-beam':[64.7*4200/(.85*280*100),.85*.28*60*10,tbm.a,eps(60,tbm.c),tbm.M,tbm.phiM],
   '33-shear':[integ(()=>8,0,4),integ(()=>8,.54,4),.53*r8*1.62,27.68/.75-.53*r8*1.62,1.42*4.2*54/(27.68/.75-.53*r8*1.62)],'34-column':[38.8*3.962,38.8*4.2,b1of(280)*cc,eps(53,cc),phiOf(53,cc),fib(C1,()=>50,cc,30).M],
   '35-development':[4200*2.54/5.3/r8,1.3*4200*2.54/5.3/r8,1.69*4200*2.54/5.3/r8,.6+4/15,4200*(.6+4/15)/23/r8*Math.sqrt(2.54**3)],'36-serviceability':[2.04*30.4/.25,nx,B.Icr,ieff(15.2,B),g8(1.9),g8(1),g8(1.9)-g8(1)]});
+ // 鋼結構
+ const hx=hsl({d:40,b:20,tw:.8,tf:1.3}),qf=.45*4.9*.6*Math.cos(Math.PI/4),Lw=40/qf,g5={Fy:3.5,Zx:2320,Sx:2100},ltbx=1.2*lerp(600,304,792,81.2,58.8),lpx=17/Math.sqrt(3.5),lrx=37/Math.sqrt(2.8),Qx=1.34-.017*14.4*Math.sqrt(2.55),sx9=325/Math.sqrt(150/22.74),fx9=asdF(sx9,Qx*2.55);
+ Object.assign(want,{'37-steel-basics':[5,integ(x=>5*(3-x),0,3),20/2.6,hx.Z,.9*2.4*hx.Z/100],
+  '38-tension':[.9*2.4*19,19-2.3,.75*4.1*.85*16.7,25-3.5*2.3,tearF({Fy:2.4,Fu:4.1,e:4,p:7,n:4,t:1,c:4.5},2.3),tearF({Fy:2.4,Fu:4.1,e:4,p:7,n:4,t:1,c:4.5},2.3)],
+  '39-compression':[150,sx9,Qx,Math.sqrt(2*Math.PI**2*Es/Qx/2.55),fx9,fx9*22.74],
+  '40-steel-beam':[g5.Fy*g5.Zx/100,2.8*g5.Sx/100,Math.min(81.2,ltbx),lpx,Math.min(ltbx,lerp(9.97,lpx,lrx,81.2,58.8)),lerp(9.97,lpx,lrx,3.5*6.82,3.5*4.47)],
+  '41-bolts':[.75*4*3.8,4-2.35/2,.75*1.2*(4-2.35/2)*1.2*4.1,6*.75*4*3.8,1.13*.33*19.9*6],
+  '42-weld':[.6*Math.cos(Math.PI/4),qf,.54*2.4*.9,Lw,Lw-Lw*3.53/13,Lw*3.53/13]});
  // 考題附的 U–Tv 公式是近似式，跟理論級數解相差要在 1.5% 以內
  for(const U of [30,50,60,70,90]){const T=root0(x=>uT(x)-U,0,3);let s=0;for(let m=0;m<200;m++){const M=Math.PI*(2*m+1)/2;s+=2/M/M*Math.exp(-M*M*T)}close(100*(1-s),U,.015*U,`壓密度 ${U}%`)}
  // 第 21 課講解的 114 年第三題：P 相同、每段 4 m 時，C 不轉、固定端彎矩都是 2P
  const e3=frameFE({n:{A:[0,0],B:[4,0],E:[12,0],C:[4,4],D:[12,4]},m:['AB','BE','BC','CD'],fix:{A:'l',E:'r',D:'r'},hinge:['B'],P:{CD:10,BE:10}});close(e3.M('AB'),-20,.05,'第三題 AB');close(e3.M('DC'),20,.05,'第三題 DC');close(e3.M('EB'),20,.05,'第三題 EB');
  for(const l of Lessons.all)l.guide.steps.forEach((s,i)=>{close(s.answer,want[l.id][i],Math.max(.006,Math.abs(want[l.id][i])*2e-3),`${l.id} 第 ${i+1} 步`);for(const t of s.traps??[])assert.equal(Grader.grade(String(t.v),s).state,'no')});
+});
+test('鋼結構：斷面性質與挫屈公式對照理論和考題數值',()=>{
+ const near=(a,b,p,m)=>close(a,b,Math.abs(b)*p,m),q=Steel.hsec({d:43.4,b:29.9,tw:1,tf:1.5});
+ // 114 年第四題給的型鋼性質含圓角，差距 3% 以內
+ for(const [k,v] of Object.entries({A:132,Ix:45500,Iy:6690,Sx:2100,Sy:447,Zx:2320,Zy:682}))near(q[k],v,.03,`第四題 ${k}`);
+ near(Steel.lr({ry:7.119,X1:141,X2:1.788},2.8),792,.003,'第四題 Lr');near(80*7.119/Math.sqrt(3.5),304,.003,'第四題 Lp');
+ // 彈性側向扭轉挫屈的理論式：π/L·√(E·Iy·G·J + (πE/L)²·Iy·Cw)
+ const {E,G}=Steel;for(const L of [900,1200,1800])near(Steel.ltb({...q,Mp:1e9,Mr:0,Lp:1,Lr:2},L),Math.PI/L*Math.sqrt(E*q.Iy*G*q.J+(Math.PI*E/L)**2*q.Iy*q.Cw),1e-6,`側向扭轉 L=${L}`);
+ // 114 年第三題的角鋼（題目含圓角）與切片積分
+ const a=Steel.angle(13,.9);near(a.A,22.74,.03,'第三題 A');near(a.I,366,.03,'第三題 I');near(a.Ixy,-216,.03,'第三題 Ixy');
+ for(const [B,t] of [[9,1],[13,.9],[20,1.5]]){const g=Steel.angle(B,t),w=y=>y<t?B:t,A=integ(w,0,t)+integ(w,t,B),c=(integ(y=>w(y)*y,0,t)+integ(y=>w(y)*y,t,B))/A,f=y=>w(y)*(y-c)**2;near(g.A,A,1e-3,'A');near(g.c,c,1e-3,'c');near(g.I,integ(f,0,t)+integ(f,t,B),1e-3,'I')}
+ // 型鋼表的形心含圓角，約比無圓角的計算小 0.05 cm
+ for(const [B,t,c] of [[9,1,2.57],[10,1,2.82],[12,.8,3.24],[13,.9,3.53],[13,1.2,3.64],[15,1.2,4.14],[15,1.5,4.24]])close(Steel.angle(B,t).c,c+.05,.025,`L${B}×${t} 形心`);
+ // 兩條受壓公式在交界處要接得上
+ near(Steel.fcr(1.4999*Math.PI*Math.sqrt(E/2.4),2.4).F,Steel.fcr(1.5001*Math.PI*Math.sqrt(E/2.4),2.4).F,.002,'LRFD 交界');
+ const Cc=Steel.asd(50,2.4).Cc;near(Steel.asd(Cc*.99999,2.4).Fa,Steel.asd(Cc*1.00001,2.4).Fa,.001,'ASD 交界');
 });
 test('互動圖在滑桿兩端都畫得出來',()=>{
  for(const l of Lessons.all){

@@ -41,7 +41,7 @@ see:`
 [[space]]
 <div class="f">s ≤ 38 × (2800/f<sub>s</sub>) − 2.5 c<sub>c</sub><br>s ≤ 30 × (2800/f<sub>s</sub>)</div>
 <p>f<sub>s</sub> 是使用載重下的鋼筋應力（可以直接取 ⅔ f<sub>y</sub>），c<sub>c</sub> 是鋼筋表面到受拉面的淨保護層。兩個取小的。</p>
-<div class="exam"><b>考試怎麼問：</b>114 年結構設計第二題就是這一課，題目<b>沒有給 I<sub>e</sub> 的公式</b>，要自己記。<br><b>注意版本：</b>112 年版的 I<sub>e</sub> 公式換過。舊書用 (M<sub>cr</sub>/M<sub>a</sub>)³ 的那一條，現在不用了。</div>`,
+<div class="exam"><b>考試怎麼問：</b>114 年結構設計第二題就是這一課，題目<b>沒有給 I<sub>e</sub> 的公式</b>，要自己記。考卷印的 I<sub>cr</sub> 公式寫成 A<sub>s</sub>(d − x)²，<b>少了 n</b>；鋼筋要先換算成混凝土，正確是 nA<sub>s</sub>(d − x)²。<br><b>注意版本：</b>112 年版的 I<sub>e</sub> 公式換過。舊書用 (M<sub>cr</sub>/M<sub>a</sub>)³ 的那一條，現在不用了。</div>`,
 pics:{
  serv:{h:164,cap:'左：下垂。右：裂縫。都不會馬上垮，但會影響使用。',draw:W=>P.cols(W,2,400).map((c,i)=>{const w=c.w-34,x=c.c-w/2,y=50;return (i?P.box(x,y,w,30,{f:'pale',w:2.5})+[-.3,-.18,-.06,.06,.18,.3].map(t=>Ln(c.c+w*t,y+30,c.c+w*t,y+12,'sub',2)).join(''):P.path(`M${x} ${y}Q${c.c} ${y+36} ${x+w} ${y}V${y+18}Q${c.c} ${y+54} ${x} ${y+18}Z`,{f:'pale',w:2.5})+Ln(x,y+18,x+w,y+18,'mut',1.2,'5 4')+arrow(c.c,y+20,c.c,y+37,'sub',3))+P.pin(x+8,y+(i?30:18))+P.roller(x+w-8,y+(i?30:18))+T(c.c,130,i?'裂縫':'撓度',{b:1})+T(c.c,150,i?'控制鋼筋間距':'控制剛度',{c:'mut',z:12})}).join('')},
  trans:{h:172,cap:'左：下面裂開。右：鋼筋換成 n 倍面積的混凝土，變成單一材料，就能照第 8 課算慣性矩。',draw:W=>trans(W,{})},
