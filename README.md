@@ -8,32 +8,48 @@
 
 > 頁面上的公式已經簡化成教學用的形式，例題數值都是示範值。正式準備考試請對照教科書與現行規範。
 
+## 學習功能
+
+首頁「今天要做的」會依進度帶到下一步。每課分三段：
+
+1. **看懂**：講解、互動圖、想一想。
+2. **跟著做**：一題拆成 5 步，錯了會給提示。
+3. **自己算**：數字隨機，三種題型輪流出，連續答對 3 題才開下一課。
+
+答錯的題目第 3 天重做原題，第 14 天換數字再做，兩次都對才移除。進度存在瀏覽器的 localStorage，換裝置用學習地圖的「匯出／匯入」。
+
+目前有第一批 6 課：單位與三角函數、斜率與微分、面積與積分、力矩與自由體圖、支承反力、剪力圖與彎矩圖。
+
 ## 結構樹
 
 ```
 civil-exam-logic/
-├── index.html            # 首頁：切片機 + 符號字典 + 6 科導覽 + 結尾三句話
-├── subjects/             # 每科一頁
-│   ├── 01-structure-analysis.html
-│   ├── 02-structure-design.html
-│   ├── 03-geotechnical.html
-│   ├── 04-surveying.html
-│   ├── 05-construction-methods.html
-│   └── 06-construction-management.html
+├── index.html            # 首頁：今天要做的 + 切片機 + 符號字典 + 6 科導覽
+├── learn/                # 學習功能
+│   ├── index.html        # 學習地圖、進度備份
+│   ├── lesson.html       # 所有課程共用，用 ?id=課程代號 切換
+│   └── review.html       # 錯題複習
+├── subjects/             # 六科觀念圖解，每科一頁（01～06）
 ├── assets/
-│   ├── css/base.css      # 全站樣式與顏色變數
+│   ├── css/
+│   │   ├── base.css      # 全站樣式與顏色變數
+│   │   └── learn.css     # 學習功能樣式
 │   └── js/
-│       ├── chart-utils.js      # 共用函式（ChartUtils）
-│       └── demos/              # 每個示範一個檔，檔名對應科目頁
-│           ├── 00-slicer.js    # 首頁切片機
-│           ├── 01-structure-analysis.js
-│           ├── 02-structure-design.js
-│           ├── 03-geotechnical.js
-│           ├── 04-surveying.js
-│           ├── 05-construction-methods.js
-│           └── 06-construction-management.js
+│       ├── boot.js             # 學習功能的載入清單（新增課程改這裡）
+│       ├── core/
+│       │   ├── random.js       # 可重現的亂數
+│       │   ├── grader.js       # 解析輸入、批改、錯因提示
+│       │   ├── scheduler.js    # 過關、解鎖、複習日期
+│       │   ├── progress.js     # 儲存、匯出、匯入
+│       │   ├── beam.js         # 靜定梁計算與 V、M 圖
+│       │   └── ui.js           # 圖、滑桿、題目卡
+│       ├── lessons/            # 每課一檔；registry.js 是登記處
+│       ├── pages/              # 各頁自己的程式
+│       ├── chart-utils.js      # 圖解頁共用函式（ChartUtils）
+│       └── demos/              # 圖解頁的示範，檔名對應科目頁
 ├── data/
 │   └── exam-questions.json     # 考古題資料，目前是空陣列，頁面還沒有讀取它
+├── tests/                # 自動驗算
 └── README.md
 ```
 
@@ -49,7 +65,19 @@ python3 -m http.server 8000
 
 再用瀏覽器開啟 http://localhost:8000/ 。
 
-## 如何新增一科
+## 如何新增一課
+
+1. 複製 `assets/js/lessons/` 裡最接近的一課，改檔名、`id`（跟檔名相同）、`no` 和內容。
+2. 在 `assets/js/boot.js` 的 `LESSONS` 加上檔名，順序就是學習順序。
+3. 每課要剛好 3 種題型。`make(r)` 只能用傳入的 `r` 產生亂數，並回傳 `data`，測試才能獨立驗算。
+4. 在 `tests/lessons.test.mjs` 的 `CHECK` 加上驗算，**不要照抄教材的公式**，用數值方法重算。
+5. 執行測試（需要 Node.js 20.11 以上）：
+
+```bash
+node --test tests/*.test.mjs
+```
+
+## 如何新增一科（圖解頁）
 
 以新增第 7 科 `07-new-subject` 為例：
 
