@@ -177,7 +177,7 @@ svg text{font-family:Inter,'Noto Sans TC',sans-serif}
 <dt>u</dt><dd>水壓 = 9.81 × 水深</dd>
 <dt style="color:var(--sub)">σ′</dt><dd>有效應力，真正壓在土粒上的力，等於總應力<b class="s">減掉</b>水壓</dd>
 </dl>
-<p>把地下水位往下拉（抽地下水），水壓 u 變小，σ′ 變大，黏土就被壓密而沉陷。這正是上一篇負摩擦力故事裡「墊高三尺」的原理。</p>
+<p>把地下水位往下拉（抽地下水），水壓 u 變小，σ′ 變大，黏土就被壓密而沉陷。在地面上回填則是直接加大 σ，結果一樣：σ′ 變大、黏土沉陷。</p>
 <div class="exam"><b>考試怎麼問：</b>畫應力隨深度的分布圖、算壓密沉陷量（又是逐層加總 Σ）、滲流的水力坡降 i = Δh / L（水頭差除以距離）。</div>
 </div>
 <div class="panel">
@@ -331,13 +331,13 @@ function drawBeam(){
  g+=`<path d="M${X(0)} ${by+6}l-9 15h18z" fill="none" stroke="${k.ink}" stroke-width="2"/><circle cx="${X(L)}" cy="${by+14}" r="7" fill="none" stroke="${k.ink}" stroke-width="2"/>`;
  g+=`<text x="${X(0)}" y="${by+38}" fill="${k.add}" font-size="12" text-anchor="middle">R=${fmt(R,1)}</text><text x="${X(L)}" y="${by+38}" fill="${k.add}" font-size="12" text-anchor="middle">R=${fmt(R,1)}</text>`;
  // 剪力
- const v0=170,vh=70,VY=v=>v0-vh*v/R;
+ const v0=212,vh=58,VY=v=>v0-vh*v/R;
  g+=`<text x="${p}" y="${v0-vh-12}" fill="${k.mut}" font-size="13">② 剪力 V（載重從左邊一路加過來）</text>`;
  let pa=`M${X(0)} ${v0}`;for(let i=0;i<=40;i++){const t=x*i/40;pa+=`L${X(t)} ${VY(V(t))}`}pa+=`L${X(x)} ${v0}Z`;
  g+=`<path d="${pa}" fill="${k.add}" opacity=".3"/>`;
  g+=`<line x1="${X(0)}" y1="${v0}" x2="${X(L)}" y2="${v0}" stroke="${k.ink}" stroke-width="1.2"/><path d="M${X(0)} ${v0}L${X(0)} ${VY(R)}L${X(L)} ${VY(-R)}L${X(L)} ${v0}" fill="none" stroke="${k.ink}" stroke-width="2.2"/>`;
  // 彎矩
- const m0=300,mh=100,MY=m=>m0+mh*m/Mmax;
+ const m0=324,mh=78,MY=m=>m0+mh*m/Mmax;
  g+=`<text x="${p}" y="${m0-14}" fill="${k.mut}" font-size="13">③ 彎矩 M（剪力圖面積一路加過來）</text>`;
  let pm=`M${X(0)} ${m0}`;for(let i=0;i<=60;i++){const t=L*i/60;pm+=`L${X(t)} ${MY(M(t))}`}
  g+=`<line x1="${X(0)}" y1="${m0}" x2="${X(L)}" y2="${m0}" stroke="${k.ink}" stroke-width="1.2"/><path d="${pm}" fill="none" stroke="${k.ink}" stroke-width="2.2"/>`;
@@ -396,7 +396,7 @@ function drawSoil(){
  g+=`<line x1="${x0-6}" y1="${Y(z)}" x2="${x0+cw+6}" y2="${Y(z)}" stroke="${k.sub}" stroke-width="2.5"/><circle cx="${x0+cw/2}" cy="${Y(z)}" r="6" fill="${k.sub}"/>`;
  for(let d=0;d<=15;d+=5)g+=`<text x="${x0-4}" y="${Y(d)+4}" fill="${k.mut}" font-size="11" text-anchor="end">${d}</text>`;
  const bx=x0+cw+70,bw2=W-bx-60,mx=300,rows=[['總應力 σ',sig,k.add],['水壓 u',u,'#2563eb'],['有效應力 σ′',eff,k.sub]];
- g+=`<text x="${bx}" y="${top+6}" fill="${k.mut}" font-size="13">深度 ${fmt(z,1)} m 處（kPa）</text>`;
+ g+=`<text x="${bx}" y="${top+6}" fill="${k.mut}" font-size="13">${fmt(z,1)} m 深（kPa）</text>`;
  rows.forEach((r,i)=>{const y=top+30+i*58;g+=`<text x="${bx}" y="${y}" fill="${k.ink}" font-size="13" font-weight="700">${r[0]}</text><rect x="${bx}" y="${y+8}" width="${Math.max(2,bw2*r[1]/mx)}" height="22" fill="${r[2]}"/><text x="${bx+Math.max(2,bw2*r[1]/mx)+6}" y="${y+24}" fill="${k.ink}" font-size="13">${fmt(r[1],1)}</text>`});
  s.innerHTML=g;
  $('g-read').innerHTML=`<div>σ = <span style="color:${k.add}">Σ γh</span> = ${terms.length?terms.join(' + '):'0'} = <b style="color:${k.add}">${fmt(sig,1)}</b> kPa</div><div>σ′ = σ <span style="color:${k.sub}">−</span> u = ${fmt(sig,1)} − ${fmt(u,1)} = <b style="color:${k.sub}">${fmt(eff,1)}</b> kPa</div>`;
@@ -414,9 +414,9 @@ function drawLev(){
  const X=i=>pad+(W-2*pad)*i/v.length,Y=e=>H-36-(H-80)*(e-mn)/((mxE-mn)||1);
  const names=['BM',...v.map((_,i)=>i===v.length-1?'BM':'P'+(i+1))];
  let g=`<line x1="${pad}" y1="${Y(100)}" x2="${W-pad}" y2="${Y(100)}" stroke="${k.line}" stroke-width="1.5" stroke-dasharray="5 4"/>`;
- el.forEach((e,i)=>{if(i){g+=`<line x1="${X(i-1)}" y1="${Y(el[i-1])}" x2="${X(i)}" y2="${Y(e)}" stroke="${k.sub}" stroke-width="2.5"/><text x="${(X(i-1)+X(i))/2}" y="${(Y(el[i-1])+Y(e))/2-8}" fill="${k.sub}" font-size="12" text-anchor="middle">${v[i-1]>0?'+':''}${fmt(v[i-1],3)}</text>`}});
+ el.forEach((e,i)=>{if(i){g+=`<line x1="${X(i-1)}" y1="${Y(el[i-1])}" x2="${X(i)}" y2="${Y(e)}" stroke="${k.sub}" stroke-width="2.5"/><text x="${(X(i-1)+X(i))/2}" y="${(Y(el[i-1])+Y(e))/2+4}" fill="${k.sub}" stroke="${k.bg}" stroke-width="5" paint-order="stroke" font-size="12" font-weight="700" text-anchor="middle">${v[i-1]>0?'+':''}${fmt(v[i-1],3)}</text>`}});
  el.forEach((e,i)=>{g+=`<circle cx="${X(i)}" cy="${Y(e)}" r="6" fill="${k.ink}"/><text x="${X(i)}" y="${H-12}" fill="${k.mut}" font-size="12" text-anchor="middle">${names[i]}</text>`});
- g+=`<text x="${W-pad}" y="${Y(100)-10}" fill="${k.add}" font-size="12" text-anchor="end" font-weight="700">應回到 100.000</text>`;
+ g+=`<text x="${W-pad-12}" y="${Math.min(Y(100)+18,H-26)}" fill="${k.add}" font-size="12" text-anchor="end" font-weight="700">應回到 100.000</text>`;
  s.innerHTML=g;
  const mm=sum*1000,corr=-mm/v.length;
  $('l-read').innerHTML=`<span><b style="color:${k.add}">Σ Δh</b> = <b>${fmt(sum,3)}</b> m</span><span>閉合差 <b style="color:${k.sub}">${fmt(mm,1)}</b> mm</span><span>每段改正 <b>${fmt(corr,1)}</b> mm</span>`;
