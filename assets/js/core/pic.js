@@ -31,7 +31,10 @@ const pin=(x,y)=>path(`M${x} ${y}l-9 15h18z`,{f:'bg'}),roller=(x,y)=>ring(x,y+8,
 const udl=(x1,x2,y,h=22,c='sub')=>{const n=Math.max(2,Math.round((x2-x1)/16));let g=Ln(x1,y-h,x2,y-h,c,1.5);for(let i=0;i<=n;i++)g+=arrow(x1+(x2-x1)*i/n,y-h,x1+(x2-x1)*i/n,y-1,c,1.3);return g};
 // 流程方塊：items＝[[上行, 下行, 顏色]…]，中間用箭頭連接
 const flow=(W,y,items)=>{const cs=cols(W,items.length,430),h=54;return items.map(([a,b,c='ink'],i)=>box(cs[i].x+7,y,cs[i].w-14,h,{s:c==='ink'?'line':c})+T(cs[i].c,y+23,a,{c,b:1,z:13})+T(cs[i].c,y+42,b,{c:'mut',z:12})+(i?arrow(cs[i].x-7,y+h/2,cs[i].x+7,y+h/2,'mut',2):'')).join('')};
+// 影響線：ps＝[[位置, 高度, 標示文字?, 文字水平位移?]…]，正值畫在基準線上方；X＝位置換算、k＝每單位高度的像素
+const graph=(X,y,ps,k,c='add')=>path(`M${X(ps[0][0])} ${y}`+ps.map(p=>`L${X(p[0])} ${y-k*p[1]}`).join('')+`L${X(ps.at(-1)[0])} ${y}Z`,{f:c,o:.2,s:c,w:2.5})+Ln(X(ps[0][0]),y,X(ps.at(-1)[0]),y,'ink',1.5)
+ +ps.filter(p=>p[2]).map(p=>T(X(p[0])+(p[3]??0),y-k*p[1]+(p[1]<0?16:-7),p[2],{c,b:1,z:12})).join('');
 // 下標文字：sb('R','A')，後面還能接一般文字
 const sb=(a,b)=>`${a}<tspan dy="4" font-size=".78em">${b}</tspan><tspan dy="-4">&#8203;</tspan>`;
-return {rad,sb,cols,path,poly,box,curve,area,dot,ring,arc,turn,dim,right,ground,wall,pin,roller,udl,flow};
+return {rad,sb,cols,path,poly,box,curve,area,dot,ring,arc,turn,dim,right,ground,wall,pin,roller,udl,flow,graph};
 })();
