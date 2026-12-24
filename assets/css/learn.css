@@ -112,3 +112,18 @@ main.learn{padding-top:28px;padding-bottom:56px}
 .exams label:not(.choice){display:block;font-weight:600;margin:10px 0 6px}
 .exams select{width:100%;max-width:340px;height:48px;padding:0 12px;border:1.5px solid var(--mut);border-radius:8px;background:var(--bg);color:var(--ink);font:16px Inter,'Noto Sans TC',sans-serif;margin-bottom:14px}
 .clock{margin:0;font:700 40px/1.2 'Space Grotesk',sans-serif;font-variant-numeric:tabular-nums}.clock.over{color:var(--sub)}
+
+/* 問 AI：右下角按鈕與對話框 */
+.has-ask{padding-bottom:76px}
+.askbtn{position:fixed;right:max(16px,env(safe-area-inset-right));bottom:max(16px,env(safe-area-inset-bottom));z-index:5;min-height:50px;padding:8px 20px;border:2px solid var(--bg);border-radius:25px;background:var(--strip);color:#fff;font:700 16px Inter,'Noto Sans TC',sans-serif;cursor:pointer}
+.askbtn:hover{filter:brightness(1.12)}
+.askbox{width:min(600px,calc(100vw - 24px));max-height:calc(100dvh - 24px);padding:22px;border:1.5px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);overflow-y:auto}
+.askbox::backdrop{background:rgb(10 13 24/.55)}
+.askbox h2{margin:0;font-size:24px}.askbox .note{margin:8px 0 14px}
+.askbox .x{float:right;width:44px;height:44px;margin:-8px -8px 0 0;border:0;background:none;color:var(--ink);font-size:18px;cursor:pointer}
+.askbox label{display:block;margin:12px 0 6px;font-weight:600}
+.askbox textarea{width:100%;padding:10px 12px;border:1.5px solid var(--mut);border-radius:8px;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,'Noto Sans TC',sans-serif;resize:vertical}
+.askbox .picked{margin:8px 0 0}
+.askbox summary{min-height:44px;display:flex;align-items:center;color:var(--add);font-weight:600;cursor:pointer}
+.askbox pre{max-height:240px;margin:0 0 12px;padding:12px;overflow:auto;border-radius:8px;background:var(--pale);font:14px/1.6 Inter,'Noto Sans TC',sans-serif;white-space:pre-wrap;overflow-wrap:anywhere}
+.offscreen{position:absolute;left:-9999px}

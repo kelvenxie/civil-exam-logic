@@ -83,9 +83,10 @@ civil-exam-logic/
 │       │   ├── steel.js        # 鋼結構斷面、強度公式與圖
 │       │   ├── survey.js       # 測量的坐標、方位角、度分秒與圖
 │       │   ├── essay.js        # 申論題：排順序、挑要點、默寫的出題與批改
+│       │   ├── ask.js          # 問 AI：把畫面上的教材整理成可以貼給 Claude 的提問
 │       │   └── ui.js           # 圖、滑桿、題目卡
 │       ├── lessons/            # 每課一檔；registry.js 是登記處
-│       ├── pages/              # 各頁自己的程式
+│       ├── pages/              # 各頁自己的程式；ask.js 是學習區共用的「問 AI」對話框
 │       ├── chart-utils.js      # 圖解頁共用函式（ChartUtils）
 │       └── demos/              # 圖解頁的示範，檔名對應科目頁
 ├── data/
