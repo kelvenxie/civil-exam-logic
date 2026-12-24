@@ -7,7 +7,7 @@ const load=(b,aria,opt)=>({h:FIG_H,aria,draw:W=>figure(W,b,opt)});
 const both=(b,at)=>W=>figure(W,b,{react:true})+`<g transform="translate(0 ${FIG_H})">${diagrams(W,b,at)}</g>`;
 const full=(b,aria)=>({h:H,aria,draw:both(b)});
 Lessons.add({
-id:'06-shear-moment',no:6,title:'剪力圖與彎矩圖',goal:'拿到一根靜定梁，能畫出 V、M 圖並標出最大彎矩。',mins:70,
+id:'06-shear-moment',no:6,unit:'力學的地基',title:'剪力圖與彎矩圖',goal:'拿到一根靜定梁，能畫出 V、M 圖並標出最大彎矩。',mins:70,
 see:`
 <h3>切一刀，只看左邊</h3>
 <p>在 x 處把梁切開。左半段原本靠右半段撐住，切開後要補上兩樣東西：<b>剪力 V</b>（上下錯開的力）和<b>彎矩 M</b>（彎曲的力矩）。</p>

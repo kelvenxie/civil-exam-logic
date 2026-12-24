@@ -9,7 +9,7 @@ const tri=(W,F,a,full,labels=['','',''])=>{
   +T(x1+10,(y0+y1)/2+5,labels[1],{c:'sub',b:1,a:'start'})+T((x0+x1)/2-10,(y0+y1)/2-10,labels[2],{b:1,a:'end'});
 };
 Lessons.add({
-id:'01-units-trig',no:1,title:'單位與三角函數',goal:'把斜的力拆成水平和垂直，並在 kgf、kN、MPa 之間換算不出錯。',mins:40,
+id:'01-units-trig',no:1,unit:'力學的地基',title:'單位與三角函數',goal:'把斜的力拆成水平和垂直，並在 kgf、kN、MPa 之間換算不出錯。',mins:40,
 see:`
 <h3>單位換算＝乘上一個等於 1 的分數</h3>
 <p>1 m = 1000 mm，所以「1000 mm ÷ 1 m」等於 1。乘上去數量不變，只換了寫法。把單位一起寫進算式，能上下消掉的就是對的。</p>

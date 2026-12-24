@@ -14,7 +14,7 @@ const curve=(W,a,b,L,{x,dx,slope}={})=>{
 };
 const sup=n=>n===1?'':`<sup>${n}</sup>`;
 Lessons.add({
-id:'02-slope-derivative',no:2,title:'斜率與微分',goal:'看到 dy/dx 就知道是「y 變化得多快」，並能找出曲線的最高點。',mins:45,
+id:'02-slope-derivative',no:2,unit:'力學的地基',title:'斜率與微分',goal:'看到 dy/dx 就知道是「y 變化得多快」，並能找出曲線的最高點。',mins:45,
 see:`
 <h3>斜率＝y 變了多少 ÷ x 走了多少</h3>
 <div class="f"><b class="s">斜率 = Δy ÷ Δx</b></div>

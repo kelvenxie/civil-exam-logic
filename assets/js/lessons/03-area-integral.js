@@ -21,7 +21,7 @@ const trap=(W,w1,w2,L,cg)=>{
  return g;
 };
 Lessons.add({
-id:'03-area-integral',no:3,title:'面積與積分',goal:'能算出一段分布載重的總重，也知道它作用在哪個位置。',mins:50,
+id:'03-area-integral',no:3,unit:'力學的地基',title:'面積與積分',goal:'能算出一段分布載重的總重，也知道它作用在哪個位置。',mins:50,
 see:`
 <h3>積分＝把無限多個細長條加起來</h3>
 <p>每一條的面積是「高 f(x) × 寬 dx」，從 a 加到 b 就寫成 <b class="a">∫<sub>a</sub><sup>b</sup> f(x) dx</b>，意思就是曲線下方的面積。拖動 x，看藍色面積怎麼一路累積成下面那條線。</p>
