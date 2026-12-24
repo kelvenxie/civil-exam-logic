@@ -4,4 +4,4 @@ export const root=path.resolve(import.meta.dirname,'..');
 const js=f=>path.join(root,'assets/js',f+'.js');
 const boot=fs.readFileSync(js('boot'),'utf8');
 export const lessonFiles=[...boot.match(/LESSONS=\[([\s\S]*?)\]/)[1].matchAll(/'([^']+)'/g)].map(m=>m[1]);
-for(const f of ['core/random','core/grader','core/scheduler','core/beam','core/section','core/truss','core/pic','core/soil','core/rc','core/steel','core/survey','lessons/registry',...lessonFiles.map(f=>'lessons/'+f)])vm.runInThisContext(fs.readFileSync(js(f),'utf8'),{filename:f});
+for(const f of ['core/random','core/grader','core/scheduler','core/beam','core/section','core/truss','core/pic','core/soil','core/rc','core/steel','core/survey','core/essay','lessons/registry',...lessonFiles.map(f=>'lessons/'+f)])vm.runInThisContext(fs.readFileSync(js(f),'utf8'),{filename:f});

@@ -77,6 +77,8 @@ main.learn{padding-top:28px;padding-bottom:56px}
 .file{position:relative}.file input{position:absolute;inset:0;opacity:0;width:100%;cursor:pointer}
 .file:focus-within{outline:3px solid var(--sub);outline-offset:2px}
 
+#today{margin-bottom:14px}
+
 /* 首頁「今天要做的」 */
 .start{padding:26px 0;border-bottom:1.5px solid var(--line)}
 .start h2{font-size:24px;margin-bottom:12px}
@@ -84,3 +86,25 @@ main.learn{padding-top:28px;padding-bottom:56px}
 /* 講解插圖 */
 .pic{margin:6px 0 18px;padding:12px 10px 10px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg)}
 .pic .fig{margin:0}.pic figcaption{margin-top:6px;font-size:15px;line-height:1.55;color:var(--mut)}
+
+/* 申論題：排順序、挑要點、默寫、考古題計時 */
+.ask{margin:0 0 8px;font-weight:600}.step .ask{font-weight:400}.ask:empty{display:none}
+.choices{display:grid;gap:8px}
+.choices .choice{display:flex;margin:0;gap:12px;align-items:flex-start;width:100%;min-height:48px;padding:10px 14px;border:1.5px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font:400 16px/1.6 Inter,'Noto Sans TC',sans-serif;text-align:left;cursor:pointer}
+.choice:hover,.choice:has(:checked),.choice[aria-pressed=true]{border-color:var(--add)}
+.choice:has(:checked),.choice[aria-pressed=true]{background:var(--pale)}
+.choice:has(:focus-visible){outline:3px solid var(--sub);outline-offset:2px}
+.choice:disabled,.choice:has(:disabled){cursor:default}
+.choice input{flex:none;width:20px;height:20px;margin:3px 0 0;accent-color:var(--add)}
+.choice i{flex:none;width:26px;height:26px;border-radius:50%;border:2px solid var(--mut);display:grid;place-items:center;font:700 14px 'Space Grotesk',sans-serif}
+.choice[aria-pressed=true] i{background:var(--strip);border-color:var(--strip);color:#fff}
+.choice[data-state=ok]{border-color:var(--add)}.choice[data-state=no]{border-color:var(--sub)}
+.recall textarea{width:100%;min-height:150px;padding:10px 12px;border:1.5px solid var(--mut);border-radius:8px;background:var(--bg);color:var(--ink);font:16px/1.7 Inter,'Noto Sans TC',sans-serif;resize:vertical}
+.recall textarea:read-only{background:var(--pale)}
+.recall .note{margin:10px 0}
+.field:is([data-state=end]) .msg{color:var(--sub);font-weight:600}
+.src{color:var(--mut);white-space:nowrap}
+.exams{margin-top:32px}.exams h3{font-size:21px}.exams h4{margin:18px 0 8px;font-size:17px}
+.exams label:not(.choice){display:block;font-weight:600;margin:10px 0 6px}
+.exams select{width:100%;max-width:340px;height:48px;padding:0 12px;border:1.5px solid var(--mut);border-radius:8px;background:var(--bg);color:var(--ink);font:16px Inter,'Noto Sans TC',sans-serif;margin-bottom:14px}
+.clock{margin:0;font:700 40px/1.2 'Space Grotesk',sans-serif;font-variant-numeric:tabular-nums}.clock.over{color:var(--sub)}
