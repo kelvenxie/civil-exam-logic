@@ -10,9 +10,11 @@ const LESSONS=[
  '07-axial-torsion','08-section-properties','09-bending-stress',
  '10-shear-stress','11-mohr-circle','12-beam-deflection',
  '13-column-buckling','14-truss','15-virtual-work',
- '16-force-method','17-slope-deflection','18-moment-distribution'
+ '16-force-method','17-slope-deflection','18-moment-distribution',
+ '19-influence-beam','20-influence-truss','21-frame',
+ '22-soil-phases','23-effective-stress','24-seepage'
 ];
-const CORE=['random','grader','scheduler','beam','section','truss','pic'];
+const CORE=['random','grader','scheduler','beam','section','truss','pic','soil'];
 const me=document.currentScript,base=me.src.replace(/boot\.js.*$/,'');
 const files=[...CORE.map(f=>`core/${f}`),'lessons/registry',...LESSONS.map(f=>`lessons/${f}`),'core/progress','core/ui',`pages/${me.dataset.page}`];
 for(const f of files){const s=document.createElement('script');s.src=`${base}${f}.js`;s.async=false;document.head.append(s)}

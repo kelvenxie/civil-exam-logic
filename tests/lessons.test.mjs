@@ -72,6 +72,31 @@ function beamFE(b,EI=1e4,{mom,ei=()=>1,sink=[]}={}){
  return{th:x=>u[2*at(x)+1],v:x=>u[2*at(x)],cwR:x=>end(at(x),1),cwL:x=>end(at(x)-1,3),
   R:x=>{const i=at(x);return load[2*i]-(i<n?end(i,0):0)-(i>0?end(i-1,2):0)}};
 }
+// 平面剛架：一般的勁度法（軸向幾乎不伸縮），載重直接加在細分後的節點上，不使用固端彎矩與傾角變位公式。
+// f 的格式同第 21 課；k＝梁（水平桿）的 EI 倍率。回傳節點位移與桿端彎矩（順時針為正），EI 取 1e4
+function frameFE(f,k=1){
+ const EI=1e4,EA=1e8,id={},pos=[];let N=0;
+ // 每個節點 3 個自由度：向右、向上、逆時針轉角；鉸接節點讓每根桿有自己的轉角
+ const node=(x,y)=>(pos.push([x,y]),N+=3,N-3);for(const n in f.n)id[n]=node(...f.n[n]);
+ const els=[],F=[],ends={};
+ for(const m of f.m){
+  const [a,b]=[f.n[m[0]],f.n[m[1]]],len=Math.hypot(b[0]-a[0],b[1]-a[1]),w=f.w?.[m]??0,P=f.P?.[m]??0,n=w?40:P?2:1,ei=EI*(a[1]===b[1]?k:1);let q=[id[m[0]],id[m[0]]+1,(f.hinge??[]).includes(m[0])?N++:id[m[0]]+2];
+  for(let i=1;i<=n;i++){const z=i/n,last=i===n,d=last?id[m[1]]:node(a[0]+(b[0]-a[0])*z,a[1]+(b[1]-a[1])*z),r=[d,d+1,last&&(f.hinge??[]).includes(m[1])?N++:d+2];
+   const e={dof:[...q,...r],L:len/n,c:(b[0]-a[0])/len,s:(b[1]-a[1])/len,ei};els.push(e);if(i===1)ends[m]=[e];if(last)ends[m][1]=e;
+   if(w){F.push([q[1],-w*len/n/2],[r[1],-w*len/n/2])}if(P&&i===1)F.push([r[1],-P]);q=r}
+ }
+ const ke=e=>{const {L,c,s,ei}=e,a=EA/L,b=12*ei/L**3,g=6*ei/L**2,h=4*ei/L,j=2*ei/L,l=[[a,0,0,-a,0,0],[0,b,g,0,-b,g],[0,g,h,0,-g,j],[-a,0,0,a,0,0],[0,-b,-g,0,b,-g],[0,g,j,0,-g,h]],t=[[c,s,0,0,0,0],[-s,c,0,0,0,0],[0,0,1,0,0,0],[0,0,0,c,s,0],[0,0,0,-s,c,0],[0,0,0,0,0,1]];
+  const lt=l.map(r=>t[0].map((_,q)=>r.reduce((x,v,i)=>x+v*t[i][q],0)));return t[0].map((_,p)=>t[0].map((_,q)=>lt.reduce((x,r,i)=>x+t[i][p]*r[q],0)))};
+ const K=Array.from({length:N},()=>new Float64Array(N+1));for(const e of els){e.k=ke(e);e.dof.forEach((i,p)=>e.dof.forEach((j,q)=>{K[i][j]+=e.k[p][q]}))}
+ for(const [i,v] of F)K[i][N]+=v;for(const [n,v] of Object.entries(f.H??{}))K[id[n]][N]+=v;
+ const hold=[];for(const n of Object.keys(f.fix??{}))hold.push(id[n],id[n]+1,id[n]+2);for(const n of f.pin??[])hold.push(id[n],id[n]+1);for(const n of f.hinge??[])hold.push(id[n]+2);
+ for(const i of hold)K[i][i]+=1e14;
+ // 對稱正定矩陣，直接消去；只處理非零的列，速度快很多
+ for(let i=0;i<N;i++)for(let r=i+1;r<N;r++){const q=K[r][i]/K[i][i];if(q)for(let c=i;c<=N;c++)K[r][c]-=q*K[i][c]}
+ const u=new Float64Array(N);for(let i=N-1;i>=0;i--){let s=K[i][N];for(let c=i+1;c<N;c++)s-=K[i][c]*u[c];u[i]=s/K[i][i]}
+ const M=(e,p)=>-e.k[p].reduce((s,v,q)=>s+v*u[e.dof[q]],0);
+ return{x:n=>u[id[n]],down:n=>-u[id[n]+1],th:n=>-u[id[n]+2],M:(m)=>{const e=ends[m]??ends[m[1]+m[0]];return ends[m]?M(e[0],2):M(e[1],5)},EI};
+}
 // 挫屈：每種端部條件直接積分 y''''＋k²y''＝0，找出邊界條件行列式第一次變號的 kL，再換算有效長度係數
 function buckleK(type){
  const at1=k=>{ // 底部兩種獨立起始狀態 → 頂部狀態 [y,y',y'',y''']
@@ -83,6 +108,12 @@ function buckleK(type){
  // 兩端固定時行列式只相切不變號，改找最小值
  let m=[1e9];for(let k=5;k<7.5;k+=.001){const v=Math.abs(g(k));if(v<m[0])m=[v,k]}return Math.PI/m[1];
 }
+// 單位力在 x 時的反力、C 斷面剪力與彎矩：用另一側的自由體計算
+const probe=(L,c,e,x)=>{const s=statics({L:L+e,sup:[0,L],pts:[{P:1,x}]});return[s.R[0],s.V(c+1e-9*(x<=c?1:-1)),s.M(c)]};
+// 單位力逐節點放在下弦，用勁度法求桿力
+const trussLine=(t,m)=>Object.fromEntries(Object.keys(t.n).filter(k=>t.n[k][1]===0).map(k=>[k,trussFE({...t,load:{[k]:1}}).f[m]]));
+// 每 1 mm 一層，往下累加土重和水壓
+const soil=(ls,dw,z)=>{let s=0,u=0;const h=.001,n=Math.round(z/h);for(let i=0;i<n;i++){const y=(i+.5)*h;let t=0;const l=ls.find(l=>(t+=l.h)>y);s+=l.g*h;if(y>dw)u+=9.81*h}return{s,u}};
 // 每課每題型的獨立驗算，回傳各格的期望值
 const CHECK={
 '01-units-trig':[
@@ -150,7 +181,38 @@ const CHECK={
 '18-moment-distribution':[
  d=>{const B=d.beam.sup[0],f=beamFE(d.beam,1e4,{mom:{x:B,M:d.M0},ei:x=>x<B?1:d.k});return[f.cwL(B)/d.M0,f.cwR(0)]},
  d=>{const f=beamFE(d.beam),B=d.beam.sup[0];return[f.cwL(B),f.cwR(0)]},
- d=>{const [,B,C]=d.beam.sup,f=beamFE(d.beam),l=(C-B)/2,w=d.beam.udl[0].w;return[f.cwL(B),f.cwR(B)+(f.R(0)+f.R(B)-w*B)*l-w*l*l/2]}]
+ d=>{const [,B,C]=d.beam.sup,f=beamFE(d.beam),l=(C-B)/2,w=d.beam.udl[0].w;return[f.cwL(B),f.cwR(B)+(f.R(0)+f.R(B)-w*B)*l-w*l*l/2]}],
+'19-influence-beam':[
+ d=>{const [a,,m]=probe(d.L,d.c,0,d.x),q=probe(d.L,d.c,0,d.x)[1];return[a,q,m]},
+ // 整台車從頭走到尾，每 5 mm 算一次
+ d=>{const m=x=>x<0||x>d.L?0:probe(d.L,d.c,0,x)[2];let best=0;for(let x=-d.s;x<=d.L;x+=.005)best=Math.max(best,d.p1*m(x)+d.p2*m(x+d.s));return[m(d.c),best]},
+ // 把梁切成小段，逐段判斷活載重要不要放
+ d=>{const n=4000,h=(d.L+d.e)/n;let hi=0,lo=0;for(let i=0;i<n;i++){const m=probe(d.L,d.c,d.e,(i+.5)*h)[2]*h;hi+=d.d*m+d.l*Math.max(0,m);lo+=d.d*m+d.l*Math.min(0,m)}return[hi,lo]}],
+'20-influence-truss':[
+ d=>{const f=trussLine(d.t,d.m),a=d.t.n.B[0];return[f[d.node],Object.values(f).reduce((s,v)=>s+v,0)*a*d.w]},
+ d=>{const f=trussLine(d.t,d.m);return[f[d.l],f[d.r],d.p*Math.max(...Object.values(f))]},
+ d=>d.ms.map(m=>trussLine(d.t,m).G)],
+'21-frame':[
+ d=>{const f=frameFE(d.f);return[f.th('B')*f.EI,f.M('BA'),f.M('AB')]},
+ d=>{const f=frameFE(d.f,d.k);return[f.x('B')*f.EI/d.f.n.B[1],f.M('AB'),f.M('BC')]},
+ d=>{const f=frameFE(d.f);return[f.down('B')*f.EI,f.M('AB'),f.M('DC')]}],
+'22-soil-phases':[
+ // 用 S e ＝ w Gs 與單位重反推，跟教材直接分體積的路徑不同
+ d=>{const w=(d.M-d.Md)/d.Md,gd=d.Md/d.V,e=d.Gs/gd-1;return[w*100,e,w*d.Gs/e*100]},
+ // 取 1 m³ 的土，逐項秤重
+ d=>{const Vs=1/(1+d.e),Ws=Vs*d.Gs*9.81;return[Ws,Ws*(1+d.w/100),Ws+(1-Vs)*9.81]},
+ d=>{const n=x=>x/(1+x),s=d.V*(1-n(d.e2));return[s/(1-n(d.e1)),s*d.Gs*9.81*(d.w2-d.w1)/100]}],
+'23-effective-stress':[
+ d=>{const p=soil(d.ls,d.dw,d.ls[0].h+d.ls[1].h);return[p.s+d.q,p.u,p.s+d.q-p.u]},
+ d=>[d.d1,d.d2].map(w=>{const p=soil([{h:w,g:d.g},{h:99,g:d.gs}],w,d.z);return p.s-p.u}),
+ // 上浮力＝排開的水重（阿基米德）
+ d=>{const vol=d.a*d.b*(d.D-d.dw),U=vol*9.81;return[U/d.a/d.b,U,d.q*d.a*d.b/U]}],
+'24-seepage':[
+ d=>{const i=d.h/d.L,v=d.Q/(d.t*60)/d.A;return[i,v/i*1000]},
+ // 給單位坡降算流量；再逐層累加水頭損失
+ d=>{const D=d.ls.reduce((s,l)=>s+l.h,0);let q=0,loss=0;for(const l of d.ls){q+=l.k*l.h;loss+=l.h/l.k}return[q/D,1/(loss/D)]},
+ // 由總水頭求 A 點水壓，再用總應力去減；安全係數＝坡降還能放大幾倍才讓底部有效應力歸零
+ d=>{const w=1.5,at=(z,h)=>w*9.81+d.gs*z-9.81*(w+z+h*z/d.L);let lo=0,hi=50;for(let i=0;i<60;i++){const m=(lo+hi)/2;at(d.L,d.h*m)>0?lo=m:hi=m}return[d.h/d.L,lo,at(d.z,d.h)]}]
 };
 const clean=(s,msg)=>assert.ok(!/NaN|undefined|Infinity|null/.test(s),`${msg} 出現異常文字：${s.match(/.{0,40}(NaN|undefined|Infinity|null).{0,20}/)?.[0]}`);
 
@@ -209,6 +271,16 @@ test('逐步例題：答案獨立重算',()=>{
  Object.assign(want,{'13-column-buckling':[slices([{b:6,h:4,y:0}]).I,2000,eu(2000),eu(2000)*1000/2400,eu(4000)],'14-truss':[12,.6,t24.f.AD,t24.f.AC,t24.f.CD],
   '15-virtual-work':[t1.f.AD,t1.f.AC,2*t24.f.AD*t1.f.AD*5,t24.down('C')*1e5,t24.down('C')*1000],'16-force-method':[c0.v(6)*1e4,c1.v(6)*1e4,f16.R(6),f16.R(0),-f16.cwR(0)],
   '17-slope-deflection':[fx(6,12).cwL(6),f17.th(6)*1e4,f17.cwL(6),f17.cwR(0),f17.cwL(9)],'18-moment-distribution':[d18,un,-un*d18,f18.cwL(4),f18.cwR(0)]});
+ // 114 年結構分析第四題的桁架，節點與桿件在這裡重新輸入一次
+ const x4={n:{A:[0,0],B:[6,0],C:[12,0],D:[18,0],E:[24,0],F:[30,0],G:[36,0],H:[6,8],I:[12,8],J:[18,8],K:[24,8],L:[30,8]},m:['AB','BC','CD','DE','EF','FG','HI','IJ','JK','KL','AH','BH','HC','CI','ID','DJ','DK','EK','EL','FL','LG'],pin:['A'],roller:['E'],load:{}},l4=(m,k)=>trussLine(x4,m)[k];
+ const fr=frameFE({n:{A:[0,0],B:[0,4],C:[6,4],D:[6,0]},m:['AB','BC','CD'],fix:{A:'b',D:'b'},H:{B:30}}),ps=fr.x('B')*fr.EI/4,th=fr.th('B')*fr.EI,s7=soil([{h:3,g:17},{h:4,g:19}],3,7),i19=x=>probe(10,4,0,x);
+ // 114 年大地工程第一題：先假設流量 1，再依總水頭差 4 m 等比例放大
+ const Ls=[[1,.2,1],[.5,.1,.5],[1.5,.8,1.5],[2,.4,2]].map(([h,A,k])=>h/(k/100*A)),q=4/Ls.reduce((s,v)=>s+v,0);
+ Object.assign(want,{'19-influence-beam':[i19(4)[2],i19(7)[2],20*i19(7)[2],i19(4.0001)[1],15*integ(x=>Math.max(0,i19(x)[1]),0,10)],'20-influence-truss':[.25,l4('CD','C'),l4('IJ','D'),l4('ID','C'),l4('CI','C'),l4('IJ','G'),l4('FL','F')],
+  '21-frame':[th/ps,ps,th,fr.M('AB'),fr.M('BC')],'22-soil-phases':[.4,.4/2.7*100,(26.487+3.924)/1.8,(26.487+7.848)/1.8,(26.487+7.848)/1.8-9.81],'23-effective-stress':[51,s7.s,s7.u,s7.s-s7.u,s7.s-s7.u+20],
+  '24-seepage':[Ls[0]/100,Ls.reduce((s,v)=>s+v,0)/100,q*Ls[0],q*Ls[1],4-q*(Ls[0]+Ls[1]),q*1000]});
+ // 第 21 課講解的 114 年第三題：P 相同、每段 4 m 時，C 不轉、固定端彎矩都是 2P
+ const e3=frameFE({n:{A:[0,0],B:[4,0],E:[12,0],C:[4,4],D:[12,4]},m:['AB','BE','BC','CD'],fix:{A:'l',E:'r',D:'r'},hinge:['B'],P:{CD:10,BE:10}});close(e3.M('AB'),-20,.05,'第三題 AB');close(e3.M('DC'),20,.05,'第三題 DC');close(e3.M('EB'),20,.05,'第三題 EB');
  for(const l of Lessons.all)l.guide.steps.forEach((s,i)=>{close(s.answer,want[l.id][i],Math.max(.006,Math.abs(want[l.id][i])*2e-3),`${l.id} 第 ${i+1} 步`);for(const t of s.traps??[])assert.equal(Grader.grade(String(t.v),s).state,'no')});
 });
 test('互動圖在滑桿兩端都畫得出來',()=>{

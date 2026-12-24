@@ -22,15 +22,21 @@ function solve(t){
 const len=(t,m)=>Math.hypot(t.n[m[0]][0]-t.n[m[1]][0],t.n[m[0]][1]-t.n[m[1]][1]);
 
 const H=250;
+// 桁架在畫面上的位置換算（影響線要跟桁架上下對齊時也用這個）
+function place(W,t){
+ const ps=Object.values(t.n),xs=ps.map(p=>p[0]),x0=Math.min(...xs),x1=Math.max(...xs),y1=Math.max(...ps.map(p=>p[1]));
+ const k=Math.min((W-104)/(x1-x0),102/y1),ox=(W-(x1-x0)*k)/2-6,by=164;
+ return {X:x=>ox+(x-x0)*k,Y:y=>by-y*k,x1,y1,by};
+}
 /*
- * 畫桁架，高 250。o＝{f:{桿名:力} 上色並標數值, tag:{桿名:文字}, d:數值小數位, cut:切線的 x 位置, unit:false 載重不寫 kN}
+ * 畫桁架，高 250。o＝{f:{桿名:力} 上色並標數值, tag:{桿名:文字}, d:數值小數位, cut:切線的 x 位置, hi:要加粗的桿名, dims:false 不畫尺寸, unit:false 載重不寫 kN}
  */
 function draw(W,t,o={}){
- const ps=Object.values(t.n),xs=ps.map(p=>p[0]),ys=ps.map(p=>p[1]),x0=Math.min(...xs),x1=Math.max(...xs),y1=Math.max(...ys);
- const k=Math.min((W-104)/(x1-x0),102/y1),ox=(W-(x1-x0)*k)/2-6,by=164,X=x=>ox+(x-x0)*k,Y=y=>by-y*k,at=n=>[X(t.n[n][0]),Y(t.n[n][1])];
+ const ps=Object.values(t.n),{X,Y,x1,y1,by}=place(W,t),at=n=>[X(t.n[n][0]),Y(t.n[n][1])];
  let g='',txt='';
  for(const m of t.m){
   const [a,b]=[at(m[0]),at(m[1])],f=o.f?.[m],s=o.tag?.[m]??(f==null?'':num(f,o.d??1)),c=f==null||Math.abs(f)<1e-9?(f==null?'ink':'mut'):f>0?'sub':'add';
+  if(o.hi?.includes(m))g+=Ln(...a,...b,'sub',8);
   g+=Ln(...a,...b,c,f==null?2.5:Math.abs(f)<1e-9?1.5:4,f!=null&&Math.abs(f)<1e-9?'4 4':'');
   const flat=Math.abs(a[1]-b[1])<1,low=flat&&a[1]>by-1;
   const up=Math.abs(a[0]-b[0])<1?.3:.5;   // 直桿的數值放低一點，才不會跟兩旁斜桿的數值擠在一起
@@ -46,6 +52,7 @@ function draw(W,t,o={}){
   txt+=s&&wall?T(x-14,y+4,n,{b:1,a:'end'}):top?T(L?x-9:x,y-9,n,{b:1,a:L?'end':'middle'}):T(L?x-8:x,y+(s?35:L?33:18),n,{b:1,a:L?'end':'middle'});
  }
  if(o.cut!=null)g+=Ln(X(o.cut),Y(y1)-16,X(o.cut),by+20,'sub',2,'7 5');
+ if(o.dims===false)return g+txt;
  // 下方標節間長度，右側標高度
  const bx=[...new Set(ps.filter(p=>p[1]===0).map(p=>p[0]))].sort((a,b)=>a-b),dy=226,hx=X(x1)+24;
  g+=Ln(X(bx[0]),dy,X(bx.at(-1)),dy,'mut',1);bx.forEach((x,i)=>{g+=Ln(X(x),dy-4,X(x),dy+4,'mut',1);if(i)g+=T((X(x)+X(bx[i-1]))/2,dy+16,`${num(x-bx[i-1])} m`,{c:'mut',z:12})});
@@ -59,7 +66,15 @@ const figure=(t,aria,o)=>({h:H,aria,draw:W=>draw(W,t,o)});
 const king=(a,b,h,load)=>({n:{A:[0,0],C:[a,0],B:[a+b,0],D:[a,h]},m:['AC','CB','AD','DB','CD'],pin:['A'],roller:['B'],load});
 // 四節間 Pratt 桁架：下弦 A～E、上弦 F～H
 const pratt=(a,h,load)=>({n:{A:[0,0],B:[a,0],C:[2*a,0],D:[3*a,0],E:[4*a,0],F:[a,h],G:[2*a,h],H:[3*a,h]},m:['AB','BC','CD','DE','FG','GH','AF','BF','CF','CG','CH','DH','EH'],pin:['A'],roller:['E'],load});
+// n 節間桁架（n 為偶數）：下弦從 A 開始編號，接著編上弦；斜桿都往中央斜。right＝滾支放在第幾個下弦節點（小於 n 就有外伸段）
+const through=(n,a,h,{right=n,load={}}={})=>{
+ const N='ABCDEFGHIJKLMNOP',lo=i=>N[i],up=i=>N[n+i],nd={},m=[];
+ for(let i=0;i<=n;i++)nd[lo(i)]=[i*a,0];for(let i=1;i<n;i++)nd[up(i)]=[i*a,h];
+ for(let i=0;i<n;i++)m.push(lo(i)+lo(i+1));for(let i=1;i<n-1;i++)m.push(up(i)+up(i+1));for(let i=1;i<n;i++)m.push(lo(i)+up(i));
+ m.push(lo(0)+up(1),up(n-1)+lo(n));for(let i=1;i<n-1;i++)m.push(i<n/2?up(i)+lo(i+1):lo(i)+up(i+1));
+ return {n:nd,m,pin:['A'],roller:[lo(right)],load};
+};
 // 懸臂桁架：A 上、B 下固定在牆上
 const cant=(a,h,load)=>({n:{A:[0,h],B:[0,0],C:[a,h],D:[a,0],E:[2*a,0]},m:['AC','BD','DE','AD','CD','CE'],pin:['A','B'],roller:[],load});
-return {solve,len,draw,figure,king,pratt,cant,H};
+return {solve,len,draw,figure,king,pratt,cant,through,place,H};
 })();

@@ -60,8 +60,10 @@ function figure(W,b,opt={}){
   g+=T(lx,by-40,`${num(u.w)} kN/m`,{c:'sub',b:1});
  }
  for(const p of b.pts??[]){
+  // 兩個集中力靠太近時，文字往外側靠，避免疊在一起
+  const near=b.pts.find(q=>q!==p&&Math.abs(X(q.x)-X(p.x))<54),side=near?Math.sign(near.x-p.x):0;
   const r=(p.ang??90)*Math.PI/180,len=p.ang==null?62:66,sx=X(p.x)-len*Math.cos(r),sy=by-7-len*Math.sin(r);
-  g+=arrow(sx,sy,X(p.x),by-7,'sub',3)+T(sx,sy-6,`${num(p.P)} kN`,{c:'sub',b:1});
+  g+=arrow(sx,sy,X(p.x),by-7,'sub',3)+T(sx+8*side,sy-6,`${num(p.P)} kN`,{c:'sub',b:1,a:side<0?'start':side>0?'end':'middle'});
   if(p.ang!=null)g+=Ln(X(p.x)-46,by-7,X(p.x),by-7,'mut',1,'3 3')+T(X(p.x)-50,by-12,`${p.ang}°`,{c:'mut',a:'end'});
  }
  g+=`<rect x="${X(0)}" y="${by-6}" width="${X(b.L)-X(0)}" height="12" fill="var(--pale)" stroke="var(--ink)" stroke-width="2"/>`;
