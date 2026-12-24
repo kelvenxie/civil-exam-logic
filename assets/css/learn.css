@@ -1,0 +1,82 @@
+/* 學習區樣式。顏色變數、.panel、.f、.parts、.exam 等共用元件在 base.css */
+main.learn{padding-top:28px;padding-bottom:56px}
+.learn h1{font-size:clamp(28px,4vw,40px)}
+.learn h2{font-size:24px;margin:36px 0 12px}
+.goal{font-size:18px;margin:8px 0 18px;max-width:46em}
+.warn{border:1.5px solid var(--sub);border-radius:8px;padding:10px 14px;margin:0 0 14px}
+[hidden]{display:none!important}
+.learn a:not(.btn){color:var(--add)}.learn .map a{color:var(--ink)}
+.streak .onward{margin-top:12px}
+
+/* 按鈕 */
+.btn{display:inline-flex;align-items:center;min-height:46px;padding:8px 20px;border-radius:8px;border:1.5px solid var(--strip);background:var(--strip);color:#fff;font:600 16px/1.3 Inter,'Noto Sans TC',sans-serif;text-decoration:none;cursor:pointer}
+.btn:hover{filter:brightness(1.12)}
+.btn.ghost{background:transparent;color:var(--add);border-color:var(--line)}
+.btn.ghost:hover{border-color:var(--add)}
+.go{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+
+/* 三個步驟的分頁 */
+.tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-bottom:2px solid var(--line);margin-bottom:24px}
+.tabs button{min-height:50px;border:0;background:none;color:var(--mut);font:600 17px Inter,'Noto Sans TC',sans-serif;border-bottom:4px solid transparent;margin-bottom:-2px;cursor:pointer}
+.tabs button[aria-selected=true]{color:var(--add);border-color:var(--add)}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:28px;align-items:start;margin-bottom:24px}
+@media(min-width:920px){.sticky{position:sticky;top:16px}}
+.prose h3{font-size:21px;margin:26px 0 8px}.prose h3:first-child{margin-top:0}
+.prose p,.prose ol{margin:0 0 12px}.prose ol{padding-left:1.4em}
+.learn .f{font-size:20px}.learn sup,.learn sub{line-height:0}
+
+/* 想一想 */
+.think{border:1.5px solid var(--line);border-radius:10px;padding:12px 18px 14px;margin:0 0 16px}
+.think legend{font-weight:700;padding:0 6px}
+.opt{min-height:44px;margin:4px 8px 4px 0;padding:6px 16px;border:1.5px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font:inherit;text-align:left;cursor:pointer}
+.opt:hover{border-color:var(--add)}
+.opt[data-state=ok]{border-color:var(--add);background:var(--pale);font-weight:700}
+.opt[data-state=no]{border-color:var(--sub)}
+.msg{margin:6px 0 0;font-size:15px}.msg:empty{display:none}
+
+/* 作答 */
+.prompt{font-size:18px;margin:0 0 12px}
+.qcard{max-width:760px}.qtitle{margin:0 0 8px;color:var(--mut);font-size:15px}
+.answers{display:block}
+.field{margin-top:14px}.field label{font-weight:600;display:block;margin-bottom:6px}.step .field{margin-top:0}
+.entry{display:flex;align-items:center;gap:8px;max-width:340px}
+.entry input{flex:1;height:48px;font:18px Inter,sans-serif;padding:8px 12px;border:1.5px solid var(--mut);border-radius:8px;background:var(--bg);color:var(--ink)}
+.entry input:read-only{background:var(--pale)}
+.sign{width:46px;height:48px;border:1.5px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font-size:20px;cursor:pointer}
+.sign:disabled{opacity:.4;cursor:default}
+.unit{min-width:3.2em}
+.field[data-state=ok] input{border-color:var(--add);border-width:2.5px}.field[data-state=ok] .msg{color:var(--add);font-weight:700}
+.field:is([data-state=no],[data-state=blank],[data-state=bad]) input{border-color:var(--sub);border-width:2.5px}
+.field:is([data-state=no],[data-state=blank],[data-state=bad]) .msg{color:var(--sub);font-weight:600}
+.verdict{font-weight:700;margin:14px 0 0}.verdict:empty{display:none}
+.step{margin-bottom:14px}.hint,.why{margin:12px 0 0}.hint:empty{display:none}
+.solution{margin-top:20px;padding-top:18px;border-top:1.5px solid var(--line)}
+.solution h3{font-size:20px}.solution ol{padding-left:1.4em}.solution li{margin-bottom:6px}
+.solution .btn{margin-top:14px}
+.fig{margin:8px 0}
+
+/* 連續答對 */
+.streak{margin-bottom:16px}.streak p{margin:0}
+.dots{display:inline-flex;gap:6px;margin-right:10px}
+.dots i{width:16px;height:16px;border-radius:50%;border:2px solid var(--add)}.dots i.on{background:var(--add)}
+
+/* 學習地圖 */
+.track{height:12px;border-radius:6px;background:var(--pale);border:1px solid var(--line);overflow:hidden;margin:8px 0 18px;max-width:520px}
+.track div{height:100%;background:var(--add);width:0}
+.map{list-style:none;margin:0;padding:0;border-top:1.5px solid var(--line)}
+.map li{border-bottom:1.5px solid var(--line)}
+.map li>*{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:14px;align-items:center;padding:16px 4px;color:var(--ink);text-decoration:none}
+.map a:hover b{color:var(--add)}
+.map .no{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;border:2px solid var(--add);color:var(--add);font:700 19px 'Space Grotesk',sans-serif}
+.map [data-state=done] .no{background:var(--strip);border-color:var(--strip);color:#fff}
+.map [data-state=locked] .no{border-color:var(--line);color:var(--mut)}
+.map [data-state=locked] b{color:var(--mut)}
+.map b{font-size:19px;display:block}.map small{display:block;font-size:14px;color:var(--mut)}
+.map .state{font-size:14px;font-weight:600;color:var(--mut)}
+.file{position:relative}.file input{position:absolute;inset:0;opacity:0;width:100%;cursor:pointer}
+.file:focus-within{outline:3px solid var(--sub);outline-offset:2px}
+
+/* 首頁「今天要做的」 */
+.start{padding:26px 0;border-bottom:1.5px solid var(--line)}
+.start h2{font-size:24px;margin-bottom:12px}

@@ -7,6 +7,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Noto+Sans+TC:wght@400;500;700;900&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/css/base.css">
+<link rel="stylesheet" href="assets/css/learn.css">
 </head>
 <body>
 
@@ -15,6 +16,12 @@
 <div><h1>土木技師六科，底層只有「加」和「減」</h1>
 <p>每個嚇人的符號，翻成白話都是「差多少」或「全部加起來」。拖動滑桿，親手看它們怎麼運作。</p></div>
 </div></header>
+
+<!-- 今天要做的：內容由 home-today.js 依學習進度產生 -->
+<section class="start"><div class="wrap">
+<h2>今天要做的</h2>
+<div class="go" id="today"><a class="btn" href="learn/index.html">學習地圖</a></div>
+</div></section>
 
 <!-- 切片機：示範 Σ 怎麼變成 ∫ -->
 <section class="hero"><div class="wrap">
@@ -76,5 +83,7 @@
 <!-- 先載入共用函式，再載入切片機 -->
 <script src="assets/js/chart-utils.js"></script>
 <script src="assets/js/demos/00-slicer.js"></script>
+<!-- 學習進度 -->
+<script src="assets/js/boot.js" data-page="home-today"></script>
 </body>
 </html>

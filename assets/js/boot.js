@@ -1,0 +1,15 @@
+/*
+ * 學習功能的載入清單：依順序載入核心、課程，最後載入該頁自己的程式。
+ * 用法：<script src="../assets/js/boot.js" data-page="lesson"></script>
+ * 新增課程時，只要在 LESSONS 加一個檔名，順序就是學習順序。
+ */
+(()=>{
+const LESSONS=[
+ '01-units-trig','02-slope-derivative','03-area-integral',
+ '04-moment-fbd','05-reactions','06-shear-moment'
+];
+const CORE=['random','grader','scheduler','beam'];
+const me=document.currentScript,base=me.src.replace(/boot\.js.*$/,'');
+const files=[...CORE.map(f=>`core/${f}`),'lessons/registry',...LESSONS.map(f=>`lessons/${f}`),'core/progress','core/ui',`pages/${me.dataset.page}`];
+for(const f of files){const s=document.createElement('script');s.src=`${base}${f}.js`;s.async=false;document.head.append(s)}
+})();
