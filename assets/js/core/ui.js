@@ -10,9 +10,10 @@ let uid=0;
 // 放一張圖，寬度改變時自動重畫；回傳重畫函式
 function figure(parent,fig){
  const box=el('div','fig');
- box.innerHTML=`<svg height="${fig.h}" role="img"></svg>`;parent.append(box);
+ box.innerHTML=`<svg height="${typeof fig.h==='function'?0:fig.h}" role="img"></svg>`;parent.append(box);
  const svg=box.firstChild;svg.setAttribute('aria-label',fig.aria);
- const draw=()=>{if(svg.clientWidth)svg.innerHTML=fig.draw(svg.clientWidth)};
+ // 高度可以是固定數字，也可以是「依寬度算高度」的函式
+ const draw=()=>{const W=svg.clientWidth;if(!W)return;if(typeof fig.h==='function')svg.setAttribute('height',Math.round(fig.h(W)));svg.innerHTML=fig.draw(W)};
  new ResizeObserver(draw).observe(svg);
  return draw;
 }

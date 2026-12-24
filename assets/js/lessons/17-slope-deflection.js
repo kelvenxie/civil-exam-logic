@@ -46,6 +46,14 @@ think:[
  {q:'節點 B 連著一根短桿和一根長桿（EI 相同），轉動時哪根桿出的力矩比較大？',opts:['短桿','長桿','一樣大'],a:0,why:'力矩是 4EI/L × θ，L 在分母，越短越硬，出力越大。'}],
 guide:{prompt:'A、C 都是固定端，B 是滾支，EI 為常數。AB = <b>6 m</b> 受 <b>12 kN/m</b>，BC = <b>3 m</b> 沒有載重。求桿端彎矩，<b>順時針為正</b>。',
  fig:load({L:9,fix:true,fixR:true,sup:[6],udl:[{w:12,a:0,b:6}]},'兩跨連續梁，兩端固定'),doneFig:full({L:9,fix:true,fixR:true,sup:[6],udl:[{w:12,a:0,b:6}]},[0,6,9],[-42,-24,12],'完成的剪力圖與彎矩圖'),
+ // 每一步的標示圖（橘色＝這一步要找的），順序和 steps 相同
+ figs:(({T,Ln,arrow,num},P,M)=>(()=>{
+  const b={L:9,fix:true,fixR:true,sup:[6],low:true,udl:[{w:12,a:0,b:6}]},mo=({X,y},v,s=1)=>P.turn(X(v),y,28,s>0?-55:235,s>0?55:125,'sub',4),bend=({X,y})=>P.path('M'+X(0)+' '+(y+8)+'C'+X(2)+' '+(y+8)+' '+X(3.4)+' '+(y+44)+' '+X(6)+' '+(y+8)+'C'+X(6.9)+' '+(y-8)+' '+X(8)+' '+(y+8)+' '+X(9)+' '+(y+8),{s:'add',w:3});
+  return [M.beam(110,{L:6,fix:true,fixR:true,udl:[{w:12,a:0,b:6}]},'先假裝 B 也鎖死，只看 AB 這一段。載重讓*右端 B* 產生多少彎矩？',q=>mo(q,6,-1)),
+   M.beam(130,b,'把 B 放開，梁會變成 ~藍色的形狀~。*B 點轉了多少角度*？',q=>bend(q)+P.turn(q.X(6),q.y,30,-60,60,'sub',4)+T(q.X(6)+36,q.y-24,'θ',{c:'sub',b:1,a:'start',z:15})),
+   M.beam(116,b,'AB 桿在*靠近 B 的那一端*的彎矩。',q=>mo(q,5.9,-1)+T(q.X(4),q.y+38,P.sb('M','BA')+' ?',{c:'sub',b:1})),
+   M.beam(116,b,'同一根桿，換成*靠近 A 的那一端*。',q=>mo(q,.1)+T(q.X(1.7),q.y+38,P.sb('M','AB')+' ?',{c:'sub',b:1})),
+   M.beam(116,b,'BC 桿的*最右端 C*。那裡鎖死，只會接到 B 傳過來的一半。',q=>mo(q,8.9,-1)+T(q.X(7.9),q.y+38,P.sb('M','CB')+' ?',{c:'sub',b:1}))]})())(Beam,Pic,Mark),
  steps:[
   {ask:'AB 桿在 B 端的固端彎矩是多少？',unit:'kN·m',answer:36,d:1,hints:['wL² ÷ 12。','右端是順時針，取正。'],why:'12 × 36 ÷ 12 = +36（A 端是 −36）'},
   {ask:'EI × θ<sub>B</sub> 是多少？',unit:'kN·m²',answer:-18,d:1,hints:['M_BA = (4/6)EIθ + 36，M_BC = (4/3)EIθ。','兩個相加等於 0：2 EIθ + 36 = 0。'],why:'EIθ = −36 ÷ 2 = −18，負的代表逆時針轉'},

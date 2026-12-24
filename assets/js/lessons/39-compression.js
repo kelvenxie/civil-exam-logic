@@ -51,6 +51,14 @@ think:[
  {q:'同樣的鋼材用量，哪種斷面當柱子最好？',opts:['扁鋼板','角鋼','方管或圓管'],a:2,why:'材料離中心遠，而且每個方向的 r 都一樣大，沒有特別弱的方向。'}],
 guide:{prompt:'<b>114 年結構設計第三題。</b>兩端鉸接的受壓構材，用等邊角鋼 <b>L 130 × 130 × 9</b>（mm），長 <b>325 cm</b>，F<sub>y</sub> = <b>2.55</b>、E = <b>2040 tf/cm²</b>。A<sub>g</sub> = <b>22.74 cm²</b>、I<sub>x</sub> = I<sub>y</sub> = <b>366 cm⁴</b>、I<sub>xy</sub> = <b>−216 cm⁴</b>、b/t = <b>14.4</b>。求容許軸壓強度。',
  fig:angfig(['130','9'],'等邊角鋼斷面'),doneFig:{h:190,aria:'長細比 126.5 的容許應力',draw:W=>curve(W,{s:126.5,Fy:2.55,Q:.949})},
+ // 每一步的標示圖（橘色＝這一步要找的），順序和 steps 相同
+ figs:(({T,Ln,arrow,num},P,M)=>(()=>{
+  const g=(cap,on)=>M.fig(172,cap,W=>{const w=Math.min(W-90,270),x=(W-w)/2+12,X=s=>x+w*s/210,Y=f=>130-f*70,F=s=>Steel.asd(s,2.55,.949).Fa;return Ln(x,18,x,130,'ink',2)+Ln(x,130,x+w,130,'ink',2)+P.curve(p=>Y(F((p-x)*210/w)),x+1,x+w,'add',3.5)+T(x+4,14,'容許應力 Fa',{c:'mut',z:12,a:'start'})+T(x+w,166,'長細比 KL/r',{c:'mut',z:12,a:'end'})+(on?Ln(X(126.5),Y(F(126.5)),X(126.5),130,'mut',1.5,'4 4')+Ln(x,Y(F(126.5)),X(126.5),Y(F(126.5)),'sub',2,'5 4')+P.dot(X(126.5),Y(F(126.5)),6,'sub')+T(x-6,Y(F(126.5))+5,'?',{c:'sub',b:1,a:'end',z:15})+T(X(126.5),147,'126.5',{b:1,z:12.5}):Ln(X(129),24,X(129),130,'sub',3,'6 4')+T(X(129),147,P.sb('C′','c')+' ?',{c:'sub',b:1})+T(X(62),118,'第一條公式',{z:12,c:'mut'})+T(X(172),84,'第二條',{z:12,c:'mut'}))});
+  return [M.fig(168,'角鋼最容易繞著這條*斜的軸*彎，所以要找它的慣性矩。',W=>{const s=104,x=W/2-62,y=30,c=s*.29;return P.poly(Steel.lp(x,y,s,11),{f:'pale',w:2.5})+P.path('M'+(x+c-36)+' '+(y+s-c-36)+'L'+(x+c+50)+' '+(y+s-c+50),{s:'sub',w:4,dash:'8 4'})+P.dot(x+c,y+s-c,4.5)+T(x+s+8,y+s+22,'弱軸',{c:'sub',b:1,a:'start'})}),
+   M.fig(176,'柱子*又長又細*就容易彎。比的是 ~長度~ 和 ~斷面的胖瘦 r~。',W=>{const x=W/2-10;return arrow(x,4,x,24,'mut',4)+P.ring(x,32,5,{f:'bg',w:2})+P.path('M'+x+' 37Q'+(x+52)+' 92 '+x+' 148',{s:'sub',w:5})+Ln(x,37,x,148,'mut',1.4,'5 4')+P.pin(x,148)+P.dim(x-28,32,x-28,148,'325 cm',{c:'add',off:-1})+T(x+36,96,'r = 2.57',{c:'add',b:1,z:12.5,a:'start'})}),
+   M.fig(152,'*肢*又寬又薄，會自己先皺起來，強度要打折。看的是 ~寬 b~ ÷ ~厚 t~。',W=>{const s=104,x=W/2-52,y=24;return P.poly(Steel.lp(x,y,s,11),{f:'pale',w:2.5})+P.box(x,y,11,s,{f:'sub',o:.55,s:'sub'})+P.path('M'+(x+5)+' '+y+'q-22 26 0 52t0 52',{s:'sub',w:2,dash:'4 4'})+P.dim(x-22,y,x-22,y+s,'b = 130',{c:'add',off:-1})+T(x+6,y-7,'t = 9',{c:'add',b:1,z:12})}),
+   g('*C′<sub>c</sub>* 是兩條公式的分界。先看柱子落在哪一邊。',0),g('長細比 126.5 往上對到曲線，*高度*就是容許應力。',1),
+   M.spread('容許軸壓 ?','每 1 cm²','~每 1 cm² 可以承受的應力~ 乘上整個斷面積 22.74 cm²，就是*整根角鋼*能承受的軸壓。',{push:true,find:'F',A:'22.74 cm²'})]})())(Beam,Pic,Mark),
  steps:[
   {ask:'最小慣性矩 I<sub>min</sub> 是多少？',unit:'cm⁴',answer:150,d:0,hints:['等邊角鋼：Ix − |Ixy|。'],why:'366 − 216 = 150 cm⁴'},
   {ask:'長細比 KL/r 是多少？',unit:'',answer:126.54,d:1,hints:['r = √(150 ÷ 22.74) = 2.568 cm。','兩端鉸接，K = 1。'],why:'325 ÷ 2.568 = 126.5'},

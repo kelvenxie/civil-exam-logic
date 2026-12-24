@@ -14,6 +14,8 @@ const curve=(W,a,b,L,{x,dx,slope}={})=>{
  return g;
 };
 const sup=n=>n===1?'':`<sup>${n}</sup>`;
+// 題目用的圖：曲線上兩點連成的直線，問的就是這條線有多陡
+const chord=(W,f,x1,x2)=>{const e=x2+.6,w=Math.min(W-80,280),x0=(W-w)/2,n=60,v=Array.from({length:n+1},(_,i)=>f(e*i/n)),hi=Math.max(0,...v),lo=Math.min(0,...v),X=x=>x0+w*x/e,Y=y=>146-116*(y-lo)/(hi-lo),p=[x1,x2].map(x=>[X(x),Y(f(x))]);return Ln(x0,Y(0),x0+w,Y(0),'mut',1.5)+T(x0+w+8,Y(0)+4,'x',{c:'mut',z:12,a:'start'})+Pic.path('M'+v.map((y,i)=>X(e*i/n)+' '+Y(y)).join('L'),{s:'mut',w:2.5})+Ln(...p[0],...p[1],'sub',4.5)+p.map((q,i)=>Ln(...q,q[0],162,'mut',1.2,'4 4')+Pic.dot(...q,5)+T(q[0],178,`x = ${[x1,x2][i]}`,{b:1,z:12.5,a:i?'start':'end'})).join('')};
 Lessons.add({
 id:'02-slope-derivative',no:2,unit:'力學的地基',title:'斜率與微分',goal:'看到 dy/dx 就知道是「y 變化得多快」，並能找出曲線的最高點。',mins:45,
 see:`
@@ -47,6 +49,15 @@ think:[
  {q:'y = 4x³，dy/dx 是？',opts:['12x²','4x²','12x³'],a:0,why:'3 搬到前面乘 4 得 12，次方 3 減 1 得 2。'}],
 guide:{prompt:'曲線 <b>y = 16x − 2x²</b>。先求平均斜率，再用微分求某一點的斜率，最後找出最高點。',
  fig:{h:234,aria:'y 等於 16x 減 2x 平方的曲線',draw:W=>curve(W,16,2,8)},
+ // 每一步的標示圖（橘色＝這一步要找的），順序和 steps 相同
+ figs:(({T,Ln,arrow,num},P,M)=>(()=>{
+  const c=(cap,over)=>M.fig(166,cap,W=>{const w=Math.min(W-80,280),x0=(W-w)/2+4,X=v=>x0+w*v/8,Y=v=>132-100*v/32,f=v=>16*v-2*v*v;return Ln(x0,132,x0+w,132,'ink',1.5)+P.curve(p=>Y(f((p-x0)*8/w)),x0,x0+w,'mut',2.5)+T(x0+w+10,136,'x',{c:'mut',z:12,a:'start'})+over(X,Y,f)});
+  const dn=(X,Y,f,v,c,t)=>Ln(X(v),Y(f(v)),X(v),132,c,c==='sub'?5:1.5,c==='sub'?'':'4 4')+P.dot(X(v),Y(f(v)),5,c)+T(X(v),150,t,{c,b:1,z:12.5});
+  return [c('x = 2 時，曲線的*高度*就是 y。',(X,Y,f)=>dn(X,Y,f,2,'sub','2')+T(X(2)+10,96,'y ?',{c:'sub',b:1,a:'start'})),
+   c('兩點連成的*直線有多陡*：~往上走多少~ ÷ ~往右走多少~。',(X,Y,f)=>Ln(X(2),Y(24),X(3),Y(24),'add',3)+Ln(X(3),Y(24),X(3),Y(30),'add',3)+Ln(X(1.2),Y(19.2),X(3.8),Y(34.8),'sub',3)+P.dot(X(2),Y(24),5)+P.dot(X(3),Y(30),5)+T(X(2.5),Y(24)+17,'往右 1',{c:'add',b:1,z:12})+T(X(3)+8,Y(26),'往上',{c:'add',b:1,z:12,a:'start'})),
+   c('只碰到 x = 2 這一點的*切線*，它的斜率就是微分。',(X,Y,f)=>Ln(X(.6),Y(12.8),X(3.3),Y(34.4),'sub',4)+P.dot(X(2),Y(24),6)+T(X(2)+10,Y(24)+18,'x = 2',{b:1,z:12.5,a:'start'})),
+   c('最高點在*橫軸的哪個位置*？那裡的切線是水平的，斜率 0。',(X,Y,f)=>Ln(X(2.6),Y(32),X(5.4),Y(32),'add',3)+T(X(4),Y(32)-9,'斜率 = 0',{c:'add',b:1,z:12})+Ln(X(4),Y(32),X(4),132,'mut',1.5,'4 4')+P.dot(X(4),132,6,'sub')+T(X(4),152,'x ?',{c:'sub',b:1})),
+   c('最高點的*高度*。',(X,Y,f)=>dn(X,Y,f,4,'sub','4')+T(X(4)+10,90,'y ?',{c:'sub',b:1,a:'start'}))]})())(Beam,Pic,Mark),
  steps:[
   {ask:'x = 2 時，y 是多少？',unit:'',answer:24,d:1,hints:['把 2 代入：16 × 2 − 2 × 2²。','先算平方：2² = 4，再乘 2 得 8。'],why:'32 − 8 = 24',traps:[{v:16,say:'先平方再乘 2：2 × 2² = 8，不是 (2 × 2)² = 16。'}]},
   {ask:'x 從 2 走到 3，平均斜率是多少？',unit:'',answer:6,d:1,hints:['先算 x = 3 時的 y：48 − 18 = 30。','Δy ÷ Δx = (30 − 24) ÷ (3 − 2)。'],why:'(30 − 24) ÷ 1 = 6'},
@@ -56,6 +67,7 @@ guide:{prompt:'曲線 <b>y = 16x − 2x²</b>。先求平均斜率，再用微�
 practice:[
  {name:'平均斜率',make(r){const a=r.int(10,30),b=r.int(1,4),x1=r.int(1,3),x2=x1+r.int(1,3),f=x=>a*x-b*x*x,s=(f(x2)-f(x1))/(x2-x1);return{
   data:{a,b,x1,x2},prompt:`曲線 y = ${a}x − ${b===1?'':b}x²。求 x 從 <b>${x1}</b> 到 <b>${x2}</b> 的平均斜率。`,
+  fig:{h:186,aria:'曲線上的兩個點',draw:W=>chord(W,f,x1,x2)},
   fields:[{label:'平均斜率',unit:'',answer:s,d:2,traps:[{v:f(x2)-f(x1),say:'這是 Δy，還要除以 Δx。'}]}],
   solution:[`x = ${x1}：y = ${num(f(x1))}`,`x = ${x2}：y = ${num(f(x2))}`,`平均斜率 = (${num(f(x2))} − ${num(f(x1))}) ÷ (${x2} − ${x1}) = <b>${num(s)}</b>`]}}},
  {name:'多項式微分',make(r){const a=r.int(2,6),b=r.int(2,9),c=r.int(3,15),n=r.int(1,12),x=r.int(1,4),s=3*a*x*x-2*b*x+c,y=a*x**3-b*x*x+c*x+n;return{
@@ -64,6 +76,7 @@ practice:[
   solution:[`${a}x³ → ${3*a}x²；${b}x² → ${2*b}x；${c}x → ${c}；${n} → 0`,`dy/dx = ${3*a}x² − ${2*b}x + ${c}`,`代入 x = ${x}：${3*a*x*x} − ${2*b*x} + ${c} = <b>${num(s)}</b>`]}}},
  {name:'找最大值',make(r){const b=r.pick([1,1.5,2,2.5,3,4]),xm=r.step(2,6,.5),a=2*b*xm,m=a*xm-b*xm*xm;return{
   data:{a,b},prompt:`某梁的彎矩 M = ${num(a)}x − ${b===1?'':num(b)}x²（kN·m，x 的單位是 m）。求最大彎矩的位置和大小。`,
+  fig:{h:234,aria:'彎矩曲線，最高點待求',draw:W=>{const X=scale(W,2*xm);return curve(W,a,b,2*xm)+Ln(X(xm*.65),46,X(xm*1.35),46,'add',3)+Ln(X(xm),50,X(xm),206,'sub',1.6,'5 4')+T(X(xm),36,'最大彎矩 ?',{c:'add',b:1})+T(X(xm),226,'位置 ?',{c:'sub',b:1})}},
   fields:[{label:'位置 x',unit:'m',answer:xm,d:2,traps:[{v:a/b,say:'x² 微分是 2x，漏了乘 2。這個位置是 M 回到 0 的地方。'}]},{label:'最大彎矩',unit:'kN·m',answer:m,d:2}],
   solution:[`dM/dx = ${num(a)} − ${num(2*b)}x`,`令 dM/dx = 0：x = ${num(a)} ÷ ${num(2*b)} = <b>${num(xm)} m</b>`,`代回原式：M = ${num(a)} × ${num(xm)} − ${num(b)} × ${num(xm)}² = <b>${num(m)} kN·m</b>`],
   solFig:{h:234,aria:'彎矩曲線與最高點的水平切線',draw:W=>{const X=scale(W,2*xm);return curve(W,a,b,2*xm)+Ln(X(xm*.65),46,X(xm*1.35),46,'add',3)+T(X(xm),36,`x = ${num(xm)}，M = ${num(m)}`,{c:'add',b:1})}}}}}

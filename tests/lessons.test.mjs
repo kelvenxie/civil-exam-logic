@@ -461,6 +461,15 @@ test('逐步例題：答案獨立重算',()=>{
  const e3=frameFE({n:{A:[0,0],B:[4,0],E:[12,0],C:[4,4],D:[12,4]},m:['AB','BE','BC','CD'],fix:{A:'l',E:'r',D:'r'},hinge:['B'],P:{CD:10,BE:10}});close(e3.M('AB'),-20,.05,'第三題 AB');close(e3.M('DC'),20,.05,'第三題 DC');close(e3.M('EB'),20,.05,'第三題 EB');
  for(const l of Lessons.all.filter(l=>!l.essay))l.guide.steps.forEach((s,i)=>{close(s.answer,want[l.id][i],s.tol?s.tol/2:Math.max(.006,Math.abs(want[l.id][i])*2e-3),`${l.id} 第 ${i+1} 步`);for(const t of s.traps??[])assert.equal(Grader.grade(String(t.v),s).state,'no')});
 });
+test('跟著做：每一步都有標示圖，說明和圖都指出要找的地方',()=>{
+ for(const l of Lessons.all.filter(l=>!l.essay)){const {figs,steps}=l.guide;assert.equal(figs?.length,steps.length,`${l.id} 圖和步驟數量不同`);
+  figs.forEach((f,i)=>{const at=`${l.id} 第 ${i+1} 步`;assert.match(f.cap,/<b class="s">/,`${at} 的說明沒有橘色重點`);assert.doesNotMatch(f.cap,/[*~]/,`${at} 的說明有沒轉換的記號`);
+   for(const W of [282,528]){const h=typeof f.h==='function'?f.h(W):f.h,g=f.draw(W);assert.ok(h>50&&h<260,`${at} 高度 ${h}`);assert.ok(g.length>200,`${at} 是空圖`);assert.doesNotMatch(g,/NaN|undefined|Infinity/,at);
+    // 橘色方塊並列的「取最小」圖三塊一樣重要，其他圖都要有橘色標示
+    if(!/取\*?最小|最小的/.test(f.cap.replace(/<[^>]+>/g,'')))assert.match(g,/var\(--sub\)/,`${at} 的圖沒有標出要找的地方`)}})}
+ // 第 1 課問斷面積時，要畫出切口和邊長
+ const cut=Lessons.get('01-units-trig').guide.figs[2];assert.match(cut.cap,/斷面積/);assert.match(cut.draw(282),/100 mm/);
+});
 test('鋼結構：斷面性質與挫屈公式對照理論和考題數值',()=>{
  const near=(a,b,p,m)=>close(a,b,Math.abs(b)*p,m),q=Steel.hsec({d:43.4,b:29.9,tw:1,tf:1.5});
  // 114 年第四題給的型鋼性質含圓角，差距 3% 以內

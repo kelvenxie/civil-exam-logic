@@ -60,6 +60,14 @@ think:[
  {q:'鋼筋和混凝土一起受壓，鋼筋的應力大約是混凝土的幾倍？（E 分別是 200 和 25 GPa）',opts:['1 倍','8 倍','25 倍'],a:1,why:'應變相同，應力 = E × ε，所以比例就是 200 ÷ 25 = 8。這個比值叫 n，之後 RC 會一直用到。'}],
 guide:{prompt:'（甲）鋼拉桿斷面積 <b>300 mm²</b>、長 <b>2 m</b>，受拉力 <b>60 kN</b>，E = 200 GPa。（乙）直徑 <b>60 mm</b> 的實心圓軸受扭矩 <b>2 kN·m</b>。',
  fig:{h:166,aria:'60 kN 拉桿',draw:W=>bar(W,{P:60,L:2,label:'A = 300 mm²'})},
+ // 每一步的標示圖（橘色＝這一步要找的），順序和 steps 相同
+ figs:(({T,Ln,arrow,num},P,M)=>(()=>{
+  const el=(cap,t)=>M.fig(116,cap,W=>{const x=W/2-104,y=44,l=160;return P.wall(x,y,48)+P.box(x,y-10,l,20,{w:2})+P.box(x+l,y-10,26,20,{f:'sub',o:.5,s:'sub'})+arrow(x+l+28,y,x+l+58,y,'mut',4)+P.dim(x,y+32,x+l,y+32,'原長 2 m',{c:'add'})+T(x+l+13,y-20,t,{c:'sub',b:1})});
+  const cir=(cap,over)=>M.fig(162,cap,W=>over(W/2,72,54));
+  return [M.spread('60 kN','應力 ?','把 ~60 kN~ 分到切口的 300 mm² 上，*每 1 mm² 分到多少力*。',{A:'切口 300 mm²'}),
+   el('應變是*伸長的部分*占 ~原來長度~ 的比例。','伸長 ÷ 原長'),el('*橘色*是多出來的長度（圖上放大很多）。','伸長 ?'),
+   cir('J 看的是*整個圓面*離圓心有多遠。只跟 ~直徑~ 有關。',(x,y,r)=>P.ring(x,y,r,{f:'sub',o:.35,s:'sub',w:3})+P.dot(x,y,4)+P.dim(x-r,y+r+14,x+r,y+r+14,'直徑 60 mm',{c:'add'})),
+   cir('扭轉時，*最外圈*的剪應力最大，圓心是 0。',(x,y,r)=>P.ring(x,y,r,{f:'pale',w:2})+[20,110,200,290].map(a=>P.turn(x,y,r+7,a,a+58,'sub',4)).join('')+arrow(x,y,x+r,y,'add',2.5)+P.dot(x,y,4)+T(x+r/2,y-8,'30 mm',{c:'add',b:1,z:12}))]})())(Beam,Pic,Mark),
  steps:[
   {ask:'（甲）應力是多少？',unit:'MPa',answer:200,d:1,hints:['先把 60 kN 換成 60,000 N。','60,000 ÷ 300。'],why:'60,000 ÷ 300 = 200 N/mm² = 200 MPa'},
   {ask:'（甲）應變是多少？請填「千分之幾」。',unit:'× 10⁻³',answer:1,d:2,hints:['ε = σ ÷ E，E = 200 GPa = 200,000 MPa。'],why:'200 ÷ 200,000 = 0.001 = 1 × 10⁻³'},

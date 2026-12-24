@@ -9,6 +9,9 @@ const tri=(W,F,a,full,labels=['','',''])=>{
   +T(x0-10,y0+5,`${num(a,1)}°`,{c:'mut',a:'end'})+T((x0+x1)/2,y0+20,labels[0],{c:'add',b:1})
   +T(x1+10,(y0+y1)/2+5,labels[1],{c:'sub',b:1,a:'start'})+T((x0+x1)/2-10,(y0+y1)/2-10,labels[2],{b:1,a:'end'});
 };
+// 題目用的圖：只標已知數，要求的畫「?」。v＝角度是跟垂直線夾的
+const ask=(W,F,h,v,a)=>{const l=132,x=W/2-l*Math.cos(rad(h))/2,y=148,X=x+l*Math.cos(rad(h)),Y=y-l*Math.sin(rad(h)),m=rad(v?(h+90)/2:h/2);return (v?Ln(x,y,x,y-l,'mut',1.5,'5 4'):'')+Ln(x,y,X,y,'add',4)+Ln(X,y,X,Y,'sub',4)+arrow(x,y,X,Y,'ink',3)+Pic.arc(x,y,32,v?h:0,v?90:h,'mut',2)+T(x+48*Math.cos(m),y-48*Math.sin(m)+5,`${a}°`,{c:'mut',b:1,z:12.5})+T((x+X)/2,y+20,'水平 ?',{c:'add',b:1})+T(X+9,(y+Y)/2+5,'垂直 ?',{c:'sub',b:1,a:'start'})+T(X,Y-10,`${F} kN`,{b:1})};
+const roof=(W,a,b)=>{const k=Math.min(150/a,100/b),x=W/2-a*k/2-8,y=130,X=x+a*k,Y=y-b*k;return Ln(x,y,X,y,'add',4)+Ln(X,y,X,Y,'add',4)+Ln(x,y,X,Y,'sub',4)+Pic.arc(x,y,24,0,Math.atan2(b,a)*180/Math.PI,'sub',2.5)+T(x-8,y+5,'夾角 ?',{c:'sub',b:1,a:'end',z:12.5})+T((x+X)/2-10,(y+Y)/2-8,'斜長 ?',{c:'sub',b:1,a:'end'})+T((x+X)/2,y+20,`${num(a)} m`,{c:'add',b:1})+T(X+9,(y+Y)/2+5,`${num(b)} m`,{c:'add',b:1,a:'start'})};
 Lessons.add({
 id:'01-units-trig',no:1,unit:'力學的地基',title:'單位與三角函數',goal:'把斜的力拆成水平和垂直，並在 kgf、kN、MPa 之間換算不出錯。',mins:40,
 see:`
@@ -58,6 +61,17 @@ think:[
  {q:'1 m² 等於多少 mm²？',opts:['1,000','10,000','1,000,000'],a:2,why:'長和寬都要乘 1000，所以是 1000 × 1000。'}],
 guide:{prompt:'一根斜撐受軸力 <b>F = 50 kN</b>，與水平夾 <b>30°</b>，斷面是 <b>100 mm × 100 mm</b> 的正方形。求水平分力、垂直分力和斜撐的應力。',
  fig:{h:232,aria:'50 kN 斜力與水平夾 30 度',draw:W=>tri(W,50,30,50,['水平 = ?','垂直 = ?','50 kN'])},
+ // 每一步的標示圖（橘色＝這一步要找的），順序和 steps 相同
+ figs:(({T,Ln,arrow,num},P,M)=>(()=>{
+  // 直角三角形：on＝0 水平、1 垂直
+  const t3=on=>W=>{const x=W/2-88,y=104,X=x+146,Y=y-84;return Ln(x,y,X,Y,'ink',3)+Ln(x,y,X,y,on?'line':'sub',on?3:6)+Ln(X,y,X,Y,on?'sub':'line',on?6:3)+P.arc(x,y,34,0,30,'mut',2)+T(x+48,y-8,'30°',{c:'mut',z:12})+T(x+62,y-52,'50 kN',{b:1,a:'end'})+(on?T(X+10,y-38,'垂直 ?',{c:'sub',b:1,a:'start'}):T((x+X)/2,y+20,'水平 ?',{c:'sub',b:1}))};
+  // 斜撐切成兩段，露出切口
+  const cut=W=>{const s=Math.min(1,W/310),u=[.866,-.5],b=[-15*s,-26*s],z=[-16*s,-4*s],o=[W/2-108*s,112],at=(l,...v)=>v.reduce((p,q)=>[p[0]+q[0],p[1]+q[1]],[o[0]+u[0]*l*s,o[1]+u[1]*l*s]),bar=(p,q,c)=>P.poly([at(p,b),at(q,b),at(q,b,z),at(p,b,z)],{w:2})+P.poly([at(p),at(q),at(q,b),at(p,b)],{w:2})+P.poly([at(p),at(p,b),at(p,b,z),at(p,z)],c?{f:'sub',o:.55,s:'sub',w:2.5}:{w:2}),x=W/2+52*s,q=66*s;
+   return bar(0,46)+bar(70,122,1)+T(o[0]+44*s,20,'斜撐切一刀',{c:'mut',z:12})+arrow(W/2+12*s,82,x-8,82,'sub',2.5)+P.box(x,52,q,q,{f:'sub',o:.4,s:'sub',w:2.5})+T(x+q/2,52+q/2+5,'面積 ?',{c:'sub',b:1})+T(x+q/2,43,'100 mm',{c:'add',b:1,z:12})+T(x+q/2,52+q+17,'切口正面',{c:'mut',z:12})};
+  return [M.fig(130,'斜力在*水平方向*占了多少。這條邊貼著 30° 角。',t3(0)),M.fig(130,'斜力在*垂直方向*占了多少。這條邊在 30° 角的正對面。',t3(1)),
+   M.fig(150,'*斷面積*就是把斜撐垂直切斷，露出來的切口面積。切口是邊長 ~100 mm~ 的正方形。',cut),
+   M.flow('同一個力換成 *N* 來寫，大小沒有變。',[['50 kN','題目給的','add'],['× 1000','差 1000 倍'],['? N','這一步','sub']]),
+   M.spread('50 kN','應力 ?','應力是把 ~50 kN~ 平均分到整個切口，*每 1 mm² 分到多少力*。',{A:'切口 10,000 mm²',push:true})]})())(Beam,Pic,Mark),
  steps:[
   {ask:'水平分力是多少？',unit:'kN',answer:50*Math.cos(rad(30)),d:1,hints:['水平邊貼著 30° 角，是「鄰邊」，用 cos。','計算機按 50 × cos 30°，確認是 DEG 模式。'],why:'50 × cos 30° = 50 × 0.866 = 43.3 kN',traps:[{v:25,say:'你用了 sin。水平邊貼著角，要用 cos。'}]},
   {ask:'垂直分力是多少？',unit:'kN',answer:25,d:1,hints:['垂直邊在 30° 角的對面，是「對邊」，用 sin。','50 × sin 30°，而 sin 30° = 0.5。'],why:'50 × sin 30° = 25 kN。檢查：√(43.3² + 25²) = 50，剛好是原來的力。',traps:[{v:50*Math.cos(rad(30)),say:'你用了 cos。垂直邊在角的對面，要用 sin。'}]},
@@ -71,11 +85,13 @@ practice:[
   solution:[`f′c = ${fc} × 0.0981 = <b>${num(fc*.0980665,1)} MPa</b>`,`軸力 = ${P} × 9.81 = <b>${num(P*9.80665,1)} kN</b>`,'快速檢查：kgf/cm² 換 MPa 大約除以 10；tf 換 kN 大約乘以 10。']}}},
  {name:'斜力分解',make(r){const F=r.step(20,120,5),a=r.pick([20,25,35,40,50,55,60,65]),v=r.pick([0,1]),h=v?90-a:a,x=F*Math.cos(rad(h)),y=F*Math.sin(rad(h));return{
   data:{F,a,fromVertical:v},prompt:`一個 <b>${F} kN</b> 的斜力，與<b>${v?'垂直線':'水平線'}</b>夾 <b>${a}°</b>。求水平分力和垂直分力的大小。`,
+  fig:{h:176,aria:'斜力與夾角',draw:W=>ask(W,F,h,v,a)},
   fields:[{label:'水平分力',unit:'kN',answer:x,d:1,traps:[{v:y,say:`sin 和 cos 用反了。注意角度是跟${v?'垂直線':'水平線'}夾的。`}]},{label:'垂直分力',unit:'kN',answer:y,d:1,traps:[{v:x,say:`sin 和 cos 用反了。注意角度是跟${v?'垂直線':'水平線'}夾的。`}]}],
   solution:[v?`角度跟垂直線夾，所以垂直邊是「鄰邊」，用 cos；水平邊是「對邊」，用 sin。`:`角度跟水平線夾，所以水平邊是「鄰邊」，用 cos；垂直邊是「對邊」，用 sin。`,`水平 = ${F} × ${v?'sin':'cos'} ${a}° = <b>${num(x,1)} kN</b>`,`垂直 = ${F} × ${v?'cos':'sin'} ${a}° = <b>${num(y,1)} kN</b>`,`檢查：√(${num(x,1)}² + ${num(y,1)}²) ≈ ${F}`],
   solFig:{h:232,aria:'力的分解圖',draw:W=>tri(W,F,h,F,[num(x,1),num(y,1),`${F} kN`])}}}},
  {name:'由兩邊求斜長與角度',make(r){const a=r.step(2,9,.5),b=r.step(1.5,8,.5),c=Math.hypot(a,b),t=Math.atan2(b,a)*180/Math.PI;return{
   data:{a,b},prompt:`一段斜屋架水平投影 <b>${num(a)} m</b>，升高 <b>${num(b)} m</b>。求斜桿長度，以及它與水平的夾角。`,
+  fig:{h:158,aria:'屋架的直角三角形',draw:W=>roof(W,a,b)},
   fields:[{label:'斜長',unit:'m',answer:c,d:2,traps:[{v:a+b,say:'斜長不是兩邊相加，要用畢氏定理。'}]},{label:'夾角',unit:'°',answer:t,d:1,traps:[{v:90-t,say:'這是與垂直線的夾角。與水平的夾角：tan θ = 升高 ÷ 水平。'},{v:t*Math.PI/180,say:'計算機在弧度模式，請切到 DEG。'}]}],
   solution:[`畢氏定理：斜長 = √(${num(a)}² + ${num(b)}²) = <b>${num(c,2)} m</b>`,`tan θ = 對邊 ÷ 鄰邊 = ${num(b)} ÷ ${num(a)} = ${num(b/a,3)}`,`θ = tan⁻¹(${num(b/a,3)}) = <b>${num(t,1)}°</b>`]}}}
 ]});

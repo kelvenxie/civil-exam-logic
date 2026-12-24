@@ -45,6 +45,14 @@ think:[
  {q:'右桿的遠端從固定改成鉸接，節點 B 的彎矩會有更多分給哪一邊？',opts:['左桿','右桿','不變'],a:0,why:'右桿的 K 從 4EI/L 降到 3EI/L，變軟了，左桿就分到比較多。'}],
 guide:{prompt:'A 固定、B 滾支、C 滾支，EI 為常數。AB = <b>4 m</b> 受 <b>18 kN/m</b>，BC = <b>6 m</b>，跨中受 <b>8 kN</b>。求桿端彎矩，<b>順時針為正</b>。',
  fig:load({L:10,fix:true,sup:[4,10],udl:[{w:18,a:0,b:4}],pts:[{P:8,x:7}]},'兩跨連續梁，A 固定、C 滾支'),doneFig:full({L:10,fix:true,sup:[4,10],udl:[{w:18,a:0,b:4}],pts:[{P:8,x:7}]},[0,4,10],[-29,-14,0],'完成的剪力圖與彎矩圖'),
+ // 每一步的標示圖（橘色＝這一步要找的），順序和 steps 相同
+ figs:(({T,Ln,arrow,num},P,M)=>(()=>{
+  const b={L:10,fix:true,sup:[4,10],low:true,udl:[{w:18,a:0,b:4}],pts:[{P:8,x:7}]},no={...b,udl:[],pts:[]},mo=({X,y},v,s=1)=>P.turn(X(v),y,28,s>0?-55:235,s>0?55:125,'sub',4),seg=({X,y},p,q,c)=>P.box(X(p),y-6,X(q)-X(p),12,{f:c,o:.5,s:c});
+  return [M.beam(112,no,'B 點的不平衡彎矩要分給左右兩根桿。*左邊 BA 桿*分到幾成？越短越硬，分越多。',q=>seg(q,0,4,'sub')+seg(q,4,10,'add')+T(q.X(2),q.y-14,'BA 4 m',{c:'sub',b:1})+T(q.X(7),q.y-14,'BC 6 m',{c:'add',b:1})),
+   M.beam(116,b,'先把 B 鎖住，*左右兩邊的固端彎矩加起來*不是 0，差多少？',q=>mo(q,3.9,-1)+mo(q,4.1)),
+   M.beam(116,no,'把 B 放開，不平衡的量*反號*後，照剛才的比例分給 *BA 桿*。',q=>seg(q,0,4,'sub')+mo(q,3.9,-1)),
+   M.beam(116,b,'*BA 桿靠近 B 的那一端*：固端彎矩 ＋ 分配到的量。',q=>mo(q,3.9,-1)+T(q.X(1.8),q.y+38,P.sb('M','BA')+' ?',{c:'sub',b:1})),
+   M.beam(116,b,'*最左端 A*：固端彎矩 ＋ 從 ~B 端~ 傳過來的一半。',q=>P.turn(q.X(3.9),q.y,28,235,125,'add',3)+mo(q,.1)+T(q.X(1.6),q.y+38,P.sb('M','AB')+' ?',{c:'sub',b:1}))]})())(Beam,Pic,Mark),
  steps:[
   {ask:'BA 桿的分配係數是多少？',unit:'',answer:2/3,d:3,hints:['K_BA = 4EI/4 = 1 EI。C 是滾支，K_BC = 3EI/6 = 0.5 EI。','1 ÷ (1 + 0.5)。'],why:'1 ÷ 1.5 = 0.667，BC 桿就是 0.333',traps:[{v:.6,say:'C 端是滾支，BC 桿的 K 要用 3EI/L。'}]},
   {ask:'節點 B 的不平衡彎矩是多少？',unit:'kN·m',answer:15,d:1,hints:['AB 右端：+18 × 4² ÷ 12 = +24。','BC 左端（遠端鉸接）：−3 × 8 × 6 ÷ 16 = −9。'],why:'24 − 9 = +15',traps:[{v:18,say:'BC 桿遠端是鉸接，固端彎矩要用 3PL/16，不是 PL/8。'}]},

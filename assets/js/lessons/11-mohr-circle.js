@@ -64,6 +64,13 @@ think:[
  {q:'圓上從 X 面轉 90° 到最大主應力，實際的面要轉幾度？',opts:['45°','90°','180°'],a:0,why:'圓上的角度是實際的 2 倍。'}],
 guide:{prompt:'某點應力 σx = <b>80</b>、σy = <b>20</b>、τ = <b>40</b> MPa。求主應力、最大剪應力和方向。',
  fig:elFig(80,20,40),doneFig:cirFig(80,20,40),
+ // 每一步的標示圖（橘色＝這一步要找的），順序和 steps 相同
+ figs:(({T,Ln,arrow,num},P,M)=>(()=>{
+  const c=(cap,over)=>M.fig(172,cap,W=>{const x=W/2,y=86,r=56,k=r/50,X=s=>x+(s-50)*k;return Ln(x-r-44,y,x+r+44,y,'ink',1.3)+T(x+r+48,y+4,'σ',{c:'mut',a:'start'})+P.ring(x,y,r,{f:'add',o:.08,s:'mut'})+Ln(X(80),y+40*k,X(20),y-40*k,'mut',1.5,'5 4')+P.dot(X(80),y+40*k,5,'add')+P.dot(X(20),y-40*k,5,'add')+T(X(80)+10,y+40*k+12,'X 面 (80, 40)',{c:'add',b:1,z:12,a:'start'})+T(X(20)-10,y-40*k-6,'Y 面 (20, −40)',{c:'add',b:1,z:12,a:'end'})+over(X,y,r,x)});
+  return [c('*圓心*在 σx 和 σy 的正中間。',(X,y,r,x)=>P.dot(x,y,7,'sub')+T(x,y+22,'圓心 ?',{c:'sub',b:1})),
+   c('*半徑*是圓心到 ~X 面~ 那一點的距離，用直角三角形算。',(X,y,r,x)=>Ln(x,y,X(80),y,'add',3)+Ln(X(80),y,X(80),y+40*r/50,'add',3)+Ln(x,y,X(80),y+40*r/50,'sub',5)+T(x-4,y+30,'R ?',{c:'sub',b:1})),
+   c('圓的*最右邊*就是最大主應力。',(X,y,r,x)=>P.dot(x,y,3.5)+P.dot(x+r,y,7,'sub')+T(x+r+6,y-12,'σ₁ ?',{c:'sub',b:1,a:'start'})),c('圓的*最左邊*就是最小主應力。',(X,y,r,x)=>P.dot(x,y,3.5)+P.dot(x-r,y,7,'sub')+T(x-r-8,y+20,'σ₂ ?',{c:'sub',b:1,a:'end'})),
+   M.fig(150,'把方塊轉到只剩拉壓、沒有剪力的方向。圓上轉的角度除以 2，才是*實際的角度*。',W=>{const x=W/2-20,y=82,a=30,R=26.6,q=(u,v)=>[x+u*Math.cos(P.rad(R))-v*Math.sin(P.rad(R)),y-u*Math.sin(P.rad(R))-v*Math.cos(P.rad(R))];return P.box(x-a,y-a,2*a,2*a,{f:'none',s:'line',dash:'4 4'})+P.poly([q(-a,-a),q(a,-a),q(a,a),q(-a,a)],{w:2})+Ln(x,y,x+100,y,'mut',1.5,'4 4')+T(x+106,y+4,'x 軸',{c:'mut',z:12,a:'start'})+arrow(...q(a+4,0),...q(a+48,0),'add',4)+T(q(a+54,0)[0],q(a+54,0)[1]-4,'σ₁',{c:'add',b:1,a:'start'})+P.arc(x,y,58,0,R,'sub',3.5)+T(x+66,y-12,'?',{c:'sub',b:1,a:'start',z:15})})]})())(Beam,Pic,Mark),
  steps:[
   {ask:'圓心在哪裡？',unit:'MPa',answer:50,d:1,hints:['兩個正應力的平均。'],why:'(80 + 20) ÷ 2 = 50'},
   {ask:'半徑是多少？',unit:'MPa',answer:50,d:1,hints:['差的一半 = (80 − 20) ÷ 2 = 30。','√(30² + 40²)。'],why:'√(900 + 1600) = 50',traps:[{v:Math.hypot(60,40),say:'σx − σy 要先除以 2。'}]},

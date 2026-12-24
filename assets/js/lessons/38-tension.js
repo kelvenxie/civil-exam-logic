@@ -7,7 +7,7 @@ const steel=r=>{const [k,[Fy,Fu]]=r.pick(Object.entries(MAT));return {k,Fy,Fu}},
  */
 const zig=(W,o)=>{const w=Math.min(W-110,230),x=(W-w)/2-14,y=22,h=112,a=w*.42,b=w*.66;return plate(x,y,w,h,[[a,24],[a,h-24],[b,h/2]],null)+(o.a!==false?P.path(`M${x+a} ${y}V${y+h}`,{s:'add',w:3,dash:'6 4'}):'')+(o.b!==false?P.path(`M${x+a} ${y}V${y+24}L${x+b} ${y+h/2}L${x+a} ${y+h-24}V${y+h}`,{s:'sub',w:3,dash:'6 4'}):'')+P.dim(x+a,y+h+12,x+b,y+h+12,o.s??'s')+P.dim(x-12,y+24,x-12,y+h/2,o.g??'g',{off:-1})};
 // 角鋼單肢接合：一排螺栓，塗色＝塊狀撕裂
-const tear=(W,o={})=>{const w=Math.min(W-100,240),x=(W-w)/2-10,y=26,h=92,g=o.g??54,n=o.n??4,e=22,p=Math.min(46,(w-60)/(n-1)),X=i=>w-e-i*p,last=X(n-1);return plate(x,y,w,h,[],null)+(o.shade===false?'':P.box(x+last,y+g,w-last,h-g,{f:'sub',o:.25,s:'none'})+Ln(x+last,y+g,x+w,y+g,'sub',3.5,'6 4')+Ln(x+last,y+g,x+last,y+h,'add',3.5,'6 4'))+Array.from({length:n},(_,i)=>P.ring(x+X(i),y+g,6.5,{f:'bg',w:2})).join('')+Ln(x,y+9,x+w,y+9,'mut',1.2,'5 4')+(o.dims?P.dim(x+X(1),y-8,x+X(0),y-8,'',{})+T(x+(X(1)+X(0))/2,y-13,o.dims[0],{c:'mut',z:12})+P.dim(x+X(0),y+h+12,x+w,y+h+12,o.dims[1])+P.dim(x-10,y+g,x-10,y+h,o.dims[2],{off:-1}):'')};
+const tear=(W,o={})=>{const w=Math.min(W-100,240),x=(W-w)/2+10,y=26,h=92,g=o.g??54,n=o.n??4,e=22,p=Math.min(46,(w-60)/(n-1)),X=i=>w-e-i*p,last=X(n-1);return plate(x,y,w,h,[],null,{pull:false})+arrow(x-4,y+24,x-34,y+24,'sub',5)+(o.shade===false?'':P.box(x+last,y+g,w-last,h-g,{f:'sub',o:.25,s:'none'})+Ln(x+last,y+g,x+w,y+g,'sub',3.5,'6 4')+Ln(x+last,y+g,x+last,y+h,'add',3.5,'6 4'))+Array.from({length:n},(_,i)=>P.ring(x+X(i),y+g,6.5,{f:'bg',w:2})).join('')+Ln(x,y+9,x+w,y+9,'mut',1.2,'5 4')+(o.dims?P.dim(x+X(1),y-8,x+X(0),y-8,'',{})+T(x+(X(1)+X(0))/2,y-13,o.dims[0],{c:'mut',z:12})+P.dim(x+X(0),y+h+12,x+w,y+h+12,o.dims[1])+P.dim(x-10,y+g,x-10,y+h,o.dims[2],{off:-1}):'')};
 Lessons.add({
 id:'38-tension',no:38,unit:'鋼結構',title:'受拉構材',goal:'算出有螺栓孔的鋼板或角鋼能拉多大力，找出最先壞的地方。',mins:65,
 see:`
@@ -51,6 +51,15 @@ think:[
  {q:'角鋼接頭想減少剪力遲滯，哪個做法有效？',opts:['螺栓換粗一點','每排螺栓增加到 3 支以上','孔打大一點'],a:1,why:'接頭越長，力越有時間散到另一肢。2 支改 3 支，U 從 0.75 變 0.85。'}],
 guide:{prompt:'等邊角鋼 <b>L 100 × 100 × 10</b>（mm），A<sub>g</sub> = <b>19.0 cm²</b>，SN400B（F<sub>y</sub> = <b>2.4</b>、F<sub>u</sub> = <b>4.1 tf/cm²</b>）。一肢用 <b>4 支 M20</b> 排成一列，間距 <b>7 cm</b>、端距 <b>4 cm</b>，螺栓到肢邊緣 <b>4.5 cm</b>。求設計拉力強度。',
  fig:{h:150,aria:'角鋼一肢的螺栓排列',draw:W=>tear(W,{shade:false,dims:['7','4','4.5']})},doneFig:{h:150,aria:'塊狀撕裂的範圍',draw:W=>tear(W,{dims:['7','4','4.5']})},
+ // 每一步的標示圖（橘色＝這一步要找的），順序和 steps 相同
+ figs:(({T,Ln,arrow,num},P,M)=>(()=>{
+  const p=(cap,over,o={shade:false})=>M.fig(150,cap,W=>{const w=Math.min(W-100,240),x=(W-w)/2+10,s=Math.min(46,(w-60)/3);return tear(W,o)+over({x,w,X:i=>x+w-22-i*s})}),Y=80;
+  return [p('在沒有孔的地方切開，*整個斷面*都拉到降伏。',q=>Ln(q.x+14,18,q.x+14,126,'sub',4,'7 4')),
+   p('在有孔的地方切開，*要扣掉孔*。剩下的叫淨斷面積。',q=>Ln(q.X(3),26,q.X(3),Y-7,'sub',5)+Ln(q.X(3),Y+7,q.X(3),118,'sub',5)+T(q.X(3)+4,140,'扣掉孔',{c:'sub',b:1,z:12.5})),
+   p('鋼材從*孔的位置*被拉斷，用抗拉強度 F<sub>u</sub> 算。',q=>P.path('M'+q.X(3)+' 26l4 9l-7 9l6 9l-5 9l2 11M'+q.X(3)+' 87l5 9l-8 9l6 9l-3 4',{s:'sub',w:4})),
+   p('沿著*螺栓排成的這條線*被剪開。線長要扣掉經過的孔。',q=>[0,1,2,3].map(i=>Ln(i?q.X(i)+7:q.X(0)+7,Y,i?q.X(i-1)-7:q.x+q.w,Y,'sub',6)).join('')),
+   p('*整塊撕下來*：橘線被剪開，~藍線~ 被拉斷，兩邊的強度相加。',()=>'',{}),
+   M.cards('三種壞法裡，*最小的那個*就是設計強度。',[['① 整片拉長','全斷面降伏'],['② 從孔拉斷','淨斷面斷裂'],['③ 撕下一塊','塊狀撕裂']])]})())(Beam,Pic,Mark),
  steps:[
   {ask:'全斷面降伏的強度是多少？',unit:'tf',answer:41.04,d:1,hints:['0.9 × 2.4 × 19.0。'],why:'41.0 tf'},
   {ask:'淨斷面積 A<sub>n</sub> 是多少？',unit:'cm²',answer:16.7,d:1,hints:['孔寬 = 2.0 + 0.3 = 2.3 cm，厚 1.0 cm。','斷裂線只穿過 1 個孔。'],why:'19.0 − 2.3 × 1.0 = 16.7 cm²'},
