@@ -1,5 +1,6 @@
 /* 第 7 課：軸力與扭轉 */
 {
+const P=Pic;
 const {num,T,Ln,arrow}=Beam,PI=Math.PI;
 // 左端固定的拉桿；ext＝伸長畫出的像素
 const bar=(W,{P,L,ext=0,A,label=''})=>{
@@ -21,15 +22,18 @@ Lessons.add({
 id:'07-axial-torsion',no:7,unit:'材料力學',title:'軸力與扭轉',goal:'算得出桿件受拉、受扭時的應力和變形，也懂兩種材料怎麼分擔力量。',mins:60,
 see:`
 <h3>應力是「多擠」，應變是「變形多少比例」</h3>
+[[stress]] [[strain]]
 <div class="f">σ = P ÷ A　　ε = δ ÷ L</div>
 <dl class="parts">
 <dt>σ</dt><dd>應力，每單位面積分到的力（MPa = N/mm²）</dd>
 <dt>ε</dt><dd>應變，伸長量占原長的比例，沒有單位</dd>
 <dt>E</dt><dd>彈性模數，也就是材料的剛性，越大越難拉長。鋼約 200 GPa，混凝土約 25 GPa</dd></dl>
 <h3>虎克定律把兩者連起來</h3>
+[[hooke]]
 <div class="f">σ = E ε　→　<b class="s">δ = PL ÷ (AE)</b></div>
 <p>力越大、桿越長，伸長越多；面積越大、材料剛性越高，伸長越少。單位固定用 N、mm、MPa，算出來就是 mm。</p>
 <h3>扭轉：同一套邏輯，換成轉的</h3>
+[[twist]]
 <div class="f">τ = T r ÷ J　　φ = TL ÷ (GJ)</div>
 <dl class="parts">
 <dt>T</dt><dd>扭矩。1 kN·m = 1,000,000 N·mm</dd>
@@ -38,7 +42,16 @@ see:`
 <dt>G</dt><dd>剪力模數，鋼約 80 GPa。φ 算出來是<b>弧度</b>，乘 180/π 才是度</dd></dl>
 <h3>兩種材料綁在一起：變形相同，剛性大的分得多</h3>
 <p>並排受力時，兩者伸長一樣，所以力量照 <b class="a">AE 的比例</b>分配；扭轉則照 GJ 的比例。</p>
+[[share]]
 <div class="exam"><b>考試怎麼問：</b>114 年結構分析第一題就是銅管套鋼軸，求最大扭矩。解法是「兩者轉角相同 → 照 GJ 分配扭矩 → 分別檢查容許剪應力」。</div>`,
+pics:{
+ stress:{h:150,cap:'總力一樣大：散在大面積上，每處分到的少；擠在小面積上，每處分到的多。應力就是「擠的程度」。',draw:W=>P.cols(W,2,420).map((c,i)=>{const w=i?30:84,n=i?3:7;let g=P.box(c.c-w/2,52,w,52,{s:'ink'});for(let k=0;k<n;k++){const x=c.c-w/2+w*(k+.5)/n;g+=arrow(x,i?14:32,x,50,i?'sub':'add',i?4:2)}return g+T(c.c,124,i?'面積小':'面積大',{b:1})+T(c.c,142,i?'應力 σ 大':'應力 σ 小',{c:i?'sub':'add',b:1})}).join('')},
+ strain:{h:120,cap:'原長 L，被拉長了 δ。應變 ε 就是 δ 占 L 的比例。',draw:W=>{const w=Math.min(W-90,260),x=(W-w)/2-12;return P.wall(x,40,52)+P.box(x,28,w,24)+P.box(x+w,28,26,24,{f:'sub',o:.4,s:'sub'})+arrow(x+w+28,40,x+w+56,40,'add',4)+P.dim(x,72,x+w,72,'原長 L')+P.dim(x+w,72,x+w+26,72,'δ',{c:'sub'})+T(W/2,112,'ε = δ ÷ L',{b:1})}},
+ hooke:{h:176,cap:'應力和應變成正比，直線的坡度就是 E。鋼比較陡，代表同樣應力下伸長得少。',draw:W=>{const w=Math.min(W-90,250),x=(W-w)/2-6,y=142;return arrow(x,y,x,14,'ink',2)+arrow(x,y,x+w+14,y,'ink',2)+T(x-8,24,'σ',{b:1,a:'end',z:16})+T(x+w+18,y+16,'ε',{b:1,z:16})+Ln(x,y,x+w*.34,30,'add',4)+Ln(x,y,x+w*.94,34,'sub',4)+T(x+w*.34+8,28,'鋼 E = 200',{c:'add',b:1,a:'start'})+T(x+w*.71,112,'鋁 E = 70',{c:'sub',b:1,a:'start'})+Ln(x,64,x+w*.76,64,'mut',1.2,'4 4')+Ln(x+w*.236,64,x+w*.236,y,'mut',1.2,'4 4')+Ln(x+w*.68,64,x+w*.68,y,'mut',1.2,'4 4')+T(x+w*.236,y+18,'伸長少',{z:12,c:'add'})+T(x+w*.68,y+18,'伸長多',{z:12,c:'sub'})}},
+ twist:{h:184,cap:'左：原本筆直的線被扭成斜的，右端轉過的角度是 φ。右：剪應力在圓心是 0，越外圈越大。',draw:W=>{const [a,b]=P.cols(W,2,430),x=a.c-52,y=72;let g=P.box(x,y-28,104,56)+P.wall(x,y,72)+Ln(x,y,x+104,y,'mut',1.5,'5 4')+Ln(x,y,x+104,y-20,'sub',3.5)+P.turn(x+106,y,26,-60,70,'add',3)+T(x+56,y+48,'扭矩 T',{c:'add',b:1})+arrow(x+92,y+1,x+92,y-16,'sub',2)+T(x+92,y-34,'φ',{c:'sub',b:1,z:16});
+  g+=P.ring(b.c,y,50,{f:'pale'})+P.dot(b.c,y,3);for(const [r,l] of [[16,12],[32,24],[48,36]])g+=arrow(b.c+r,y+l/2,b.c+r,y-l/2,'sub',2.5)+arrow(b.c-r,y-l/2,b.c-r,y+l/2,'sub',2.5);
+  return g+Ln(b.c,y,b.c,y+50,'mut',1.5)+T(b.c+8,y+38,'r',{b:1,a:'start'})+T(b.c,150,'越外圈 τ 越大',{c:'sub',b:1})+T(a.c,150,'扭轉角 φ',{c:'sub',b:1})}},
+ share:{h:176,cap:'蓋板往下壓，鋼和混凝土縮短一樣多。剛性大的（AE 大）要用比較多力才壓得下去，所以分得多。',draw:W=>{const x=W/2,y=132;const s=(cx,c,w)=>{let d=`M${cx} 58`;for(let i=0;i<7;i++)d+=`L${cx+(i%2?-14:14)} ${64+i*10}`;return P.path(d+`L${cx} ${y}`,{s:c,w})};return arrow(x,8,x,40,'ink',4)+T(x+10,22,'P',{b:1,a:'start'})+P.box(x-90,44,180,13,{s:'ink'})+s(x-48,'sub',6)+s(x+48,'add',2.5)+P.ground(x,y,190)+T(x-48,162,'鋼：分得多',{c:'sub',b:1})+T(x+48,162,'混凝土：分得少',{c:'add',b:1})+T(x-70,100,'硬',{c:'sub',b:1,a:'end'})+T(x+70,100,'軟',{c:'add',b:1,a:'start'})}}},
 demo:{h:166,aria:'拉桿受力伸長，伸長量放大顯示',ctl:[{id:'P',label:'拉力 P',unit:'kN',min:0,max:200,step:10,v:100},{id:'A',label:'斷面積 A',unit:'mm²',min:800,max:3000,step:100,v:1000},{id:'E',label:'彈性模數 E（鋁 70／鋼 200）',unit:'GPa',min:70,max:200,step:130,v:200}],
  draw:(v,W)=>bar(W,{P:v.P,L:2,A:v.A,ext:v.P*2000/(v.A*v.E)*8}),
  read:v=>`<span>應力 σ = <b class="a">${num(v.P*1000/v.A,1)}</b> MPa</span><span>伸長 δ = <b class="s">${num(v.P*2000/(v.A*v.E),2)}</b> mm</span><span>伸長量放大顯示</span>`},

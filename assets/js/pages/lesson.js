@@ -24,8 +24,10 @@ else if(!Scheduler.unlocked(Progress.load(),ids,L.id)){
 
  // ① 看懂
  {
-  const p=$('p-see'),g=el('div','two'),left=el('div','prose',L.see),right=el('div','sticky');
+  const p=$('p-see'),g=el('div','two'),left=el('div','prose',L.see.replace(/\[\[(\w+)\]\]/g,'<figure class="pic" data-pic="$1"></figure>')),right=el('div','sticky');
   g.append(left,right);p.append(g);demo(right,L.demo);
+  // 講解裡的 [[名稱]] 換成插圖
+  left.querySelectorAll('[data-pic]').forEach(f=>{const c=L.pics[f.dataset.pic];figure(f,{...c,aria:c.cap.replace(/<[^>]+>/g,'')});f.append(el('figcaption','',c.cap))});
   L.think.forEach((t,i)=>{
    const f=el('fieldset','think',`<legend>想一想：${t.q}</legend>`),out=el('p','msg');out.setAttribute('aria-live','polite');
    t.opts.forEach((o,j)=>{const b=el('button','opt',o);b.type='button';

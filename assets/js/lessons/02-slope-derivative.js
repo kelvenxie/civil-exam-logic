@@ -1,5 +1,6 @@
 /* 第 2 課：斜率與微分 */
 {
+const P=Pic;
 const {num,T,Ln,scale,P0}=Beam;
 // 畫 y=ax−bx² 曲線，可加割線與切線
 const curve=(W,a,b,L,{x,dx,slope}={})=>{
@@ -18,14 +19,25 @@ id:'02-slope-derivative',no:2,unit:'力學的地基',title:'斜率與微分',goa
 see:`
 <h3>斜率＝y 變了多少 ÷ x 走了多少</h3>
 <div class="f"><b class="s">斜率 = Δy ÷ Δx</b></div>
+[[hill]]
 <p>爬坡時，水平走 10 m、升高 2 m，斜率就是 0.2。直線的斜率到處一樣；曲線每個位置都不同，所以要問「在這一點」的斜率。</p>
 <h3>微分＝把 Δx 縮到極小的斜率</h3>
 <p>拖動 Δx 讓它變小：橘色虛線（兩點的平均斜率）會慢慢貼上藍線（那一點的切線）。切線斜率就寫成 <b class="s">dy/dx</b>。</p>
+[[shrink]]
 <h3>你只需要這一條規則</h3>
 <div class="f">y = x<sup>n</sup>　→　dy/dx = n·x<sup>n−1</sup></div>
 <p>口訣：<b>次方搬到前面，次方減 1</b>。前面的係數照乘，各項分開算，常數項微分後是 0。</p>
+[[power]]
 <dl class="parts"><dt>5x²</dt><dd>→ 5 × 2x = 10x</dd><dt>3x</dt><dd>→ 3</dd><dt>7</dt><dd>→ 0（常數不會變）</dd></dl>
-<div class="exam"><b>考試用在哪：</b>曲線爬到最高點時是平的，斜率為 0。所以「令 dy/dx = 0 解 x」就能找到最大彎矩的位置。</div>`,
+<div class="exam"><b>考試用在哪：</b>曲線爬到最高點時是平的，斜率為 0。所以「令 dy/dx = 0 解 x」就能找到最大彎矩的位置。</div>
+[[top]]`,
+pics:{
+ hill:{h:150,cap:'水平走 10 m、升高 2 m：斜率 = 2 ÷ 10 = 0.2。Δ 就是「變了多少」。',draw:W=>{const w=Math.min(W-110,270),x=(W-w)/2-14,y=96,h=w*.2;return P.poly([[x,y],[x+w,y],[x+w,y-h]],{f:'pale',s:'none'})+Ln(x,y,x+w,y-h,'ink',5)+Ln(x,y,x+w,y,'add',4)+Ln(x+w,y,x+w,y-h,'sub',4)+T(x+w/2,y+22,'Δx = 10 m（水平走）',{c:'add',b:1})+T(x+w+8,y-h/2+1,'Δy',{c:'sub',b:1,a:'start'})+T(x+w+8,y-h/2+17,'= 2 m',{c:'sub',b:1,a:'start'})}},
+ shrink:{h:158,cap:'兩點越靠近，橘色連線就越貼近藍色切線。縮到極小時，兩條線重合。',draw:W=>P.cols(W,3).map((c,i)=>{const x0=c.c-44,f=x=>112-78*(1-((x-c.c-30)/80)**2),a=c.c-30,b=a+[58,30,8][i],m=78*2*60/6400,k=(f(b)-f(a))/(b-a);
+   return P.curve(f,x0,c.c+44,'ink',2.5)+Ln(a-12,f(a)+12*m,a+30,f(a)-30*m,'add',3)+Ln(a-10,f(a)-10*k,b+8,f(b)+8*k,'sub',2.5,'5 4')+P.dot(a,f(a))+P.dot(b,f(b),5,'sub')+T(c.c,150,['Δx 很大','Δx 變小','Δx 極小'][i],{b:1,z:12})}).join('')},
+ power:{h:196,cap:'y = x² 每一點的坡度都是 2x：x 越大，曲線越陡。',draw:W=>{const w=Math.min(W-60,300),x=(W-w)/2,y=170,X=t=>x+w*t/3.4,Y=v=>y-150*v/11.5,f=p=>Y(((p-x)*3.4/w)**2);let g=Ln(x,y,x+w,y,'ink',1.5)+P.curve(f,x,X(3.3),'ink',2.5);
+  for(const t of [1,2,3]){const e=.42;g+=Ln(X(t-e),Y(t*t-2*t*e),X(t+e),Y(t*t+2*t*e),'add',4)+P.dot(X(t),Y(t*t))+T(X(t)-12,Y(t*t)-(t===1?12:4),`斜率 ${2*t}`,{c:'add',b:1,a:'end'})+T(X(t),y+18,`x = ${t}`,{c:'mut',z:12})}return g}},
+ top:{h:140,cap:'上坡斜率為正、下坡為負，山頂剛好是 0。',draw:W=>{const w=Math.min(W-60,320),x=(W-w)/2,f=p=>112-78*(1-((p-W/2)/(w/2))**2),m=q=>156*(q-W/2)/(w/2)**2,tan=(q,c)=>Ln(q-26,f(q)-26*m(q),q+26,f(q)+26*m(q),c,4);return Ln(x,112,x+w,112,'mut',1.2)+P.curve(f,x,x+w,'ink',2.5)+tan(W/2-w*.3,'add')+tan(W/2+w*.3,'sub')+Ln(W/2-34,34,W/2+34,34,'ink',4)+T(W/2,24,'斜率 = 0，最高點',{b:1})+T(x,60,'上坡 +',{c:'add',b:1,a:'start'})+T(x+w,60,'下坡 −',{c:'sub',b:1,a:'end'})+Ln(W/2,34,W/2,112,'mut',1.2,'4 4')+T(W/2,130,'最大值的位置',{c:'mut',z:12})}}},
 demo:{h:234,aria:'拋物線上的割線與切線',
  ctl:[{id:'x',label:'看哪個位置 x',unit:'',min:1.5,max:4.5,step:.5,v:2},{id:'dx',label:'Δx',unit:'',min:.05,max:2,step:.05,v:2,d:2}],
  draw:(v,W)=>curve(W,16,2,8,{x:v.x,dx:v.dx,slope:true}),

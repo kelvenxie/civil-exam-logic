@@ -1,5 +1,6 @@
 /* 第 9 課：彎曲應力 */
 {
+const P=Pic;
 const {num,T,Ln,arrow}=Beam,{props,rect,tee,draw}=Section;
 // 左邊斷面、右邊應力分布；M 為正時上壓下拉。max＝圖上的滿刻度應力
 const stress=(W,rs,M,max,o={})=>{
@@ -20,6 +21,7 @@ Lessons.add({
 id:'09-bending-stress',no:9,unit:'材料力學',title:'彎曲應力',goal:'由彎矩算出梁上下緣的應力，並判斷哪邊受拉、哪邊受壓。',mins:55,
 see:`
 <h3>梁彎曲時，一邊被擠、一邊被拉</h3>
+[[bend]]
 <p>正彎矩（往下撓）時，上緣變短受<b class="a">壓</b>，下緣變長受<b class="s">拉</b>。中間有一條線不長不短，應力是 0，叫<b>中性軸</b>，位置就在上一課算的形心。</p>
 <div class="f">σ = M y ÷ I</div>
 <dl class="parts">
@@ -28,12 +30,21 @@ see:`
 <dt>I</dt><dd>慣性矩，從第 8 課算</dd></dl>
 <p>只要最大值時，用 <b>σ = M ÷ S</b> 更快。</p>
 <h3>單位換算背這一條</h3>
+[[unit]]
 <div class="f">σ (MPa) = 1000 × M (kN·m) ÷ S (cm³)</div>
 <p>由來：1 kN·m = 10⁶ N·mm，1 cm³ = 10³ mm³，相除剩 1000。用 I 和 y 時，把 I (cm⁴) ÷ y (cm) 當成 S 就行。</p>
 <h3>軸力和彎矩同時存在就相加</h3>
 <div class="f">σ = −P ÷ A ± M ÷ S</div>
 <p>這裡規定<b>拉為正、壓為負</b>。柱子的力偏一邊，就等於軸力加上彎矩 M = P × e。</p>
+[[addup]]
 <div class="exam"><b>考試怎麼問：</b>114 年結構分析第二題求木梁的最大壓應力，就是先求反力和彎矩，再把軸力和彎曲應力相加。</div>`,
+pics:{
+ bend:{h:206,cap:'原本等長的格子，彎了以後上面變窄（受壓）、下面變寬（受拉），中間那條長度不變。',draw:W=>{const cx=W/2,w=Math.min(W-60,300),n=6;let g='';for(let i=0;i<n;i++)g+=P.box(cx-w/2+i*w/n,8,w/n,36);const R=w*.62,a=52,y0=62-0,cy=y0-R*Math.cos(P.rad(a))+4,p=(r,t)=>[cx+r*Math.sin(P.rad(t)),cy+r*Math.cos(P.rad(t))];
+  for(let i=0;i<n;i++){const s=-a+2*a*i/n,e=s+2*a/n;g+=P.poly([p(R-22,s),p(R-22,e),p(R+22,e),p(R+22,s)],{f:'pale',w:1.5})}
+  const c=(r,k,d='')=>{let q='';for(let i=0;i<=30;i++){const [x,y]=p(r,-a+2*a*i/30);q+=(i?'L':'M')+x+' '+y}return P.path(q,{s:k,w:4,dash:d})};
+  const by=cy+R;return g+c(R-22,'add')+c(R+22,'sub')+c(R,'ink','6 5')+T(cx,by-32,'上緣受壓',{c:'add',b:1})+T(cx,by+42,'下緣受拉',{c:'sub',b:1})+T(cx,by+5,'中性軸',{b:1,z:12})}},
+ unit:{h:66,cap:'10⁶ ÷ 10³ = 1000，所以 M ÷ S 前面要乘 1000。',draw:W=>P.flow(W,6,[['M × 10⁶','N·mm','sub'],['÷ S × 10³','mm³','add'],['= 1000 M/S','MPa']])},
+ addup:{h:176,cap:'整個斷面先均勻受壓，再加上一邊壓、一邊拉的彎曲，兩張圖直接相加。',draw:W=>P.cols(W,3).map((c,i)=>{const w=c.w-36,x=c.c-w/2,y=70,l=[26,-20,6][i],r=[26,20,46][i];return P.box(x,y-22,w,22)+(l<0?P.poly([[x,y],[c.c,y],[x,y+l]],{f:'sub',o:.35,s:'sub'})+P.poly([[c.c,y],[x+w,y],[x+w,y+r]],{f:'add',o:.3,s:'add'}):P.poly([[x,y],[x+w,y],[x+w,y+r],[x,y+l]],{f:'add',o:.3,s:'add'}))+(i?T(c.x,y+8,i===1?'+':'=',{b:1,z:20}):'')+T(c.c,140,['軸力','彎矩','合起來'][i],{b:1})+T(c.c,160,['−P ÷ A','± M ÷ S','一邊特別壓'][i],{c:'mut',z:12})}).join('')}},
 demo:{h:236,aria:'矩形斷面的彎曲應力分布',ctl:[{id:'M',label:'彎矩 M',unit:'kN·m',min:40,max:120,step:10,v:80},{id:'h',label:'梁高 h（梁寬固定 30 cm）',unit:'cm',min:40,max:80,step:5,v:50}],
  draw:(v,W)=>stress(W,rect(30,v.h),v.M,15),
  read:v=>`<span>S = bh²/6 = <b>${num(30*v.h*v.h/6,0)}</b> cm³</span><span>最大應力 = <b class="s">${num(1000*v.M/(5*v.h*v.h),2)}</b> MPa</span>`},

@@ -1,6 +1,7 @@
 /* 第 12 課：梁的撓度 */
 {
-const {num,T,Ln}=Beam;
+const P=Pic;
+const {num,T,Ln,arrow}=Beam;
 // 撓曲線：載重圖下方畫放大的變形。f(ξ)＝0~1 的相對變形，px＝最大變形像素
 const shape=(W,b,f,px,label)=>{
  const X=Beam.scale(W,b.L),y=214;let d='';for(let i=0;i<=60;i++)d+=(i?'L':'M')+X(b.L*i/60)+' '+(y+px*f(i/60));
@@ -16,23 +17,36 @@ Lessons.add({
 id:'12-beam-deflection',no:12,unit:'材料力學',title:'梁的撓度',goal:'用公式和疊加法求簡支梁、懸臂梁的最大撓度，單位不出錯。',mins:60,
 see:`
 <h3>撓度＝把彎矩再累加兩次</h3>
+[[chain]]
 <div class="f">載重 →<b class="a">∫</b>→ 剪力 →<b class="a">∫</b>→ 彎矩 →<b class="a">∫</b>→ 轉角 →<b class="a">∫</b>→ 撓度</div>
 <p>第 6 課走完前兩步。後兩步要先把彎矩除以 <b>EI</b>（材料剛性 × 斷面抗彎能力），得到每一小段彎了多少，再一路加起來。</p>
 <h3>四個必背公式</h3>
+[[four]]
 <dl class="parts">
 <dt>簡支・均布</dt><dd>δ = 5wL⁴ ÷ (384 EI)，在跨中</dd>
 <dt>簡支・中央集中</dt><dd>δ = PL³ ÷ (48 EI)，在跨中</dd>
 <dt>懸臂・均布</dt><dd>δ = wL⁴ ÷ (8 EI)，在自由端</dd>
 <dt>懸臂・端點集中</dt><dd>δ = PL³ ÷ (3 EI)，在自由端</dd></dl>
 <h3>疊加法：分開算，再相加</h3>
+[[superp]]
 <p>同時有好幾個載重時，每個載重單獨算撓度，同一位置的結果直接相加。</p>
 <h3>單位全部換成 N 和 mm</h3>
+[[unit]]
 <dl class="parts">
 <dt>w</dt><dd>1 kN/m = 1 N/mm，<b>數字不變</b></dd>
 <dt>L</dt><dd>m × 1000</dd>
 <dt>E</dt><dd>GPa × 1000 = MPa</dd>
 <dt>I</dt><dd>cm⁴ × 10,000 = mm⁴</dd></dl>
 <div class="exam"><b>考試怎麼問：</b>114 年結構設計第二題就是用 5/48 × M L² ÷ (Ec Ie) 求 RC 梁的即時撓度。把 M = wL²/8 代進去，就是上面的 5wL⁴ ÷ 384 EI。</div>`,
+pics:{
+ chain:{h:292,cap:'由上往下，每一張都是上一張一路累加的結果，最後就是梁真正彎下去的樣子。',draw:W=>{const w=Math.min(W-120,260),x=(W-w)/2+26,r=x+w,m=(x+r)/2,u=p=>(p-x)/w,ys=[34,92,146,206,254],lab=['載重 w','剪力 V','彎矩 M','轉角 θ','撓度 δ'];let g=P.udl(x,r,34,18);
+  const fs=[null,p=>92-20*(1-2*u(p)),p=>146+26*4*u(p)*(1-u(p)),p=>206-20*(1-6*u(p)**2+4*u(p)**3),p=>254+26*3.2*(u(p)-2*u(p)**3+u(p)**4)];
+  for(let i=0;i<5;i++){g+=Ln(x,ys[i],r,ys[i],'ink',1.4)+T(x-12,ys[i]+5,lab[i],{b:1,a:'end',z:12});if(i)g+=i===4?P.curve(fs[4],x,r,'add',4):P.area(fs[i],x,r,ys[i],i%2?'sub':'add')}
+  return g+arrow(x-74,46,x-74,248,'mut',2.5)}},
+ four:{h:232,cap:'四種情況的長相。懸臂梁只有一端撐住，所以分母小很多，撓度大很多。',draw:W=>[0,1].map(q=>P.cols(W,2,430).map((c,i)=>{const w=c.w-50,x=c.c-w/2,y=44+q*114,f=q?p=>y+20*((p-x)/w)**2:p=>y+16*(1-((p-c.c)/(w/2))**2);
+   return (i?(q?arrow(x+w,y-34,x+w,y+15,'sub',4):arrow(c.c,y-34,c.c,y+12,'sub',4)):P.udl(x+q*7,x+w,y-8,18))+Ln(x,y,x+w,y,'line',2)+P.curve(f,x,x+w,'add',4.5)+(q?P.wall(x,y,36):P.pin(x,y+2)+P.roller(x+w,y+2))+T(c.c,y+42,['5wL⁴ ÷ 384EI','PL³ ÷ 48EI','wL⁴ ÷ 8EI','PL³ ÷ 3EI'][q*2+i],{b:1,z:12})}).join('')).join('')},
+ superp:{h:130,cap:'兩種載重一起作用的撓度，等於各自撓度相加。',draw:W=>P.cols(W,3).map((c,i)=>{const w=c.w-34,x=c.c-w/2,y=52,s=[12,16,28][i],f=p=>y+s*(1-((p-c.c)/(w/2))**2);return (i!==1?P.udl(x,x+w,y-6,14):'')+(i?arrow(c.c,14,c.c,y+s-4,'ink',3):'')+Ln(x,y,x+w,y,'line',2)+P.curve(f,x,x+w,'add',4)+(i?T(c.x,y+6,i===1?'+':'=',{b:1,z:20}):'')+T(c.c,108,['δ₁','δ₂','δ₁ + δ₂'][i],{b:1,c:'add',z:15})}).join('')},
+ unit:{h:66,cap:'w 的數字不用變，其他都要換。只要有一個漏換，答案就差好幾個零。',draw:W=>P.flow(W,6,[['L × 10³','m → mm','sub'],['I × 10⁴','cm⁴ → mm⁴','add'],['E × 10³','→ MPa']])}},
 demo:{h:DH,aria:'簡支梁撓曲形狀',ctl:[{id:'w',label:'均布載重 w',unit:'kN/m',min:5,max:30,step:5,v:20},{id:'L',label:'跨度 L',unit:'m',min:4,max:10,step:1,v:8},{id:'h',label:'梁高 h（寬 30 cm，E = 25 GPa）',unit:'cm',min:40,max:80,step:5,v:50}],
  draw:(v,W)=>{const D=5*v.w*(v.L*1000)**4/(384*EI(25,inert(30,v.h)));return shape(W,{L:v.L,sup:[0,v.L],udl:[{w:v.w,a:0,b:v.L}]},ss,Math.max(1,D*.5),`δ = ${num(D,1)} mm`)},
  read:v=>{const D=5*v.w*(v.L*1000)**4/(384*EI(25,inert(30,v.h)));return `<span>撓度 δ = <b class="s">${num(D,1)}</b> mm</span><span>L ÷ δ = <b>${num(v.L*1000/D,0)}</b></span><span>變形放大顯示</span>`}},

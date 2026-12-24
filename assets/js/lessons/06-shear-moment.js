@@ -1,6 +1,7 @@
 /* 第 6 課：剪力圖與彎矩圖 */
 {
-const {num,figure,diagrams,solve,FIG_H,DIA_H}=Beam;
+const P=Pic;
+const {num,T,Ln,arrow,figure,diagrams,solve,FIG_H,DIA_H}=Beam;
 const H=FIG_H+DIA_H;
 const load=(b,aria,opt)=>({h:FIG_H,aria,draw:W=>figure(W,b,opt)});
 // 載重圖在上、V 和 M 圖在下
@@ -14,6 +15,7 @@ see:`
 <dl class="parts">
 <dt>V</dt><dd>左邊所有<b>往上的力減往下的力</b></dd>
 <dt>M</dt><dd>左邊所有力對切口的力矩和，<b>往上的力為正</b></dd></dl>
+[[cut]]
 <h3>三張圖一路加過來</h3>
 <div class="f">V 的變化 = −（載重面積）<br>M 的變化 = +（剪力圖面積）</div>
 <dl class="parts">
@@ -21,9 +23,22 @@ see:`
 <dt>沒有載重</dt><dd>V 是水平線；M 是斜直線</dd>
 <dt>均布載重</dt><dd>V 是斜直線；M 是拋物線</dd>
 <dt>V = 0</dt><dd>M 在這裡出現極值，通常就是最大彎矩</dd></dl>
+[[rules]]
 <h3>畫圖順序</h3>
+[[order]]
 <ol><li>求反力。</li><li>從左端開始畫 V：遇到往上的力就往上跳，遇到載重就往下降，最後要回到 0。</li><li>找 V = 0 的位置。</li><li>算 V 圖面積得到 M，簡支梁兩端 M 必須是 0。</li></ol>
-<div class="exam"><b>畫哪一側？</b>這裡把彎矩畫在<b>受拉側</b>，正彎矩在下方，剛好就是要放主筋的位置。有些課本畫在上方，考試時擇一並清楚標示正負即可。</div>`,
+<div class="exam"><b>畫哪一側？</b>這裡把彎矩畫在<b>受拉側</b>，正彎矩在下方，剛好就是要放主筋的位置。有些課本畫在上方，考試時擇一並清楚標示正負即可。</div>
+[[side]]`,
+pics:{
+ cut:{h:226,cap:'切開後，切口要補上 V（上下錯開）和 M（彎曲），左半段才不會掉下來或轉掉。',draw:W=>{const w=Math.min(W-70,300),x=(W-w)/2,m=x+w*.6;return arrow(x+w*.35,12,x+w*.35,44,'sub',3.5)+P.box(x,48,w,12)+P.pin(x,60)+P.roller(x+w,60)+Ln(m,28,m,84,'sub',2.5,'6 4')+T(m+8,38,'切一刀',{c:'sub',b:1,z:12,a:'start'})
+  +arrow(x+w*.35,116,x+w*.35,152,'sub',3.5)+T(x+w*.35+9,128,'載重',{c:'sub',z:12,a:'start'})+P.box(x,156,m-x,12)+arrow(x,212,x,171,'add',3.5)+T(x+9,206,'反力',{c:'add',z:12,a:'start'})+arrow(m+8,146,m+8,190,'ink',4)+T(m+8,206,'V',{b:1,z:16})+P.turn(m+14,162,34,-55,55,'ink',3.5)+T(m+58,167,'M',{b:1,z:16,a:'start'})}},
+ rules:{h:244,cap:'直著看每一欄：上面的載重，決定中間 V 的樣子，再決定下面 M 的樣子。',draw:W=>{const cs=P.cols(W,3),h=34;return cs.map((c,i)=>{const w=c.w-30,x=c.c-w/2,r=x+w;let g=T(c.c,16,['集中力','沒有載重','均布載重'][i],{b:1,z:12})+P.box(x,50,w,8);
+   g+=[arrow(c.c,24,c.c,48,'sub',3),'',P.udl(x,r,49,18)][i];
+   g+=Ln(x,104,r,104,'mut',1)+[P.path(`M${x} 104V84H${c.c}V120H${r}V104`,{f:'sub',o:.25,s:'sub'}),P.path(`M${x} 104V84H${r}V104`,{f:'sub',o:.25,s:'sub'}),P.path(`M${x} 104V80L${r} 128V104`,{f:'sub',o:.25,s:'sub'})][i]+T(c.c,142,['直接跳','水平線','斜直線'][i],{c:'sub',b:1,z:12});
+   g+=Ln(x,166,r,166,'mut',1)+[P.path(`M${x} 166L${c.c} 206L${r} 166`,{f:'add',o:.25,s:'add'}),P.path(`M${x} 166V176L${r} 206V166`,{f:'add',o:.25,s:'add'}),P.path(`M${x} 166Q${c.c} 246 ${r} 166`,{f:'add',o:.25,s:'add'})][i]+T(c.c,232,['折一下','斜直線','拋物線'][i],{c:'add',b:1,z:12});
+   return g+(i?'':T(x-3,108,'V',{b:1,a:'end',z:12})+T(x-3,172,'M',{b:1,a:'end',z:12}))}).join('')}},
+ order:{h:176,cap:'照 1 → 4 的順序畫 V：最後一定要回到 0，沒回到 0 就是算錯了。',draw:W=>{const w=Math.min(W-90,280),x=(W-w)/2,r=x+w,p=x+w*.35,y=92,n=(a,b,s)=>P.ring(a,b,9,{f:'bg',s:'sub'})+T(a,b+4,s,{c:'sub',b:1,z:12});return P.poly([[x,y],[x,38],[p,38],[p,y+32],[r,y+32],[r,y]],{f:'add',o:.2,s:'add'})+Ln(x,y,r,y,'ink',1.5)+n(x-14,66,'1')+n((x+p)/2,24,'2')+n(p+16,84,'3')+n(r+14,y+16,'4')+T(W/2,154,'1 反力往上跳　2 沒載重走平',{z:12})+T(W/2,171,'3 載重往下跳　4 反力補回 0',{z:12})}},
+ side:{h:140,cap:'梁往下彎時，下面被拉開。彎矩圖畫在下面，鋼筋也放在下面。',draw:W=>{const w=Math.min(W-70,300),x=(W-w)/2,f=k=>p=>44+k+26*(1-((p-W/2)/(w/2))**2);return P.curve(f(0),x,x+w,'ink',2)+P.curve(f(26),x,x+w,'ink',2)+Ln(x,44,x,70,'ink',2)+Ln(x+w,44,x+w,70,'ink',2)+P.curve(f(19),x+8,x+w-8,'sub',5)+arrow(W/2,14,W/2,64,'mut',3)+T(W/2+10,30,'載重',{c:'mut',z:12,a:'start'})+T(W/2,126,'下側受拉 → 主筋放這裡（橘線）',{c:'sub',b:1,z:12})}}},
 demo:{h:H,aria:'簡支梁的載重圖、剪力圖與彎矩圖',ctl:[{id:'P',label:'集中力 P',unit:'kN',min:0,max:60,step:5,v:30},{id:'p',label:'P 的位置',unit:'m',min:1,max:7,step:1,v:3},{id:'w',label:'均布載重 w',unit:'kN/m',min:1,max:8,step:1,v:2},{id:'x',label:'切在哪裡 x',unit:'m',min:0,max:7.9,step:.1,v:2}],
  draw:(v,W)=>both({L:8,sup:[0,8],pts:v.P?[{P:v.P,x:v.p}]:[],udl:[{w:v.w,a:0,b:8}]},v.x)(W),
  read:v=>{const s=solve({L:8,sup:[0,8],pts:[{P:v.P,x:v.p}],udl:[{w:v.w,a:0,b:8}]});return `<span>切口剪力 V = <b class="a">${num(s.V(v.x),1)}</b> kN</span><span>切口彎矩 M = <b class="a">${num(s.M(v.x),1)}</b> kN·m</span>`}},

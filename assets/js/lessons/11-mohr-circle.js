@@ -1,5 +1,6 @@
 /* 第 11 課：莫耳圓 */
 {
+const P=Pic;
 const {num,T,Ln,arrow}=Beam,rad=d=>d*Math.PI/180;
 const calc=(x,y,t)=>{const c=(x+y)/2,k=(x-y)/2,R=Math.hypot(k,t);return {c,k,R,s1:c+R,s2:c-R,th:Math.atan2(2*t,x-y)/2*180/Math.PI}};
 // 應力單元；數值為負時箭頭反向
@@ -31,19 +32,30 @@ Lessons.add({
 id:'11-mohr-circle',no:11,unit:'材料力學',title:'莫耳圓',goal:'由一點的 σx、σy、τ 求出主應力、最大剪應力和它們的方向。',mins:60,
 see:`
 <h3>同一點，換個方向切，應力就不同</h3>
+[[planes]]
 <p>材料壞在最不利的那個方向，不一定是水平或垂直。莫耳圓把<b>所有方向</b>的應力畫成一個圓，最大值一眼就看得到。</p>
 <h3>畫圓只要兩個數字</h3>
 <div class="f">圓心 = (σx + σy) ÷ 2<br>半徑 R = √[ ((σx <b class="s">−</b> σy) ÷ 2)² + τ² ]</div>
 <p>圓心是<b class="a">平均</b>，半徑就是畢氏定理：一邊是「差的一半」，一邊是 τ。</p>
+[[tri]]
 <h3>答案直接從圓上讀</h3>
+[[readc]]
 <dl class="parts">
 <dt>σ₁</dt><dd>最大主應力 = 圓心 + R</dd>
 <dt>σ₂</dt><dd>最小主應力 = 圓心 − R</dd>
 <dt>τ<sub>max</sub></dt><dd>平面內最大剪應力 = R</dd>
 <dt>方向</dt><dd>tan 2θ = 2τ ÷ (σx − σy)。圓上轉 2θ，實際只轉 θ</dd></dl>
 <h3>正負號約定</h3>
+[[sign]]
 <p>σ 拉為正。τ 為正代表右側面的剪力<b>往上</b>。角度逆時針為正。</p>
 <div class="exam"><b>會用在哪：</b>主應力面上的剪應力一定是 0。大地工程的土壤破壞準則也用莫耳圓，但那邊習慣<b>以壓為正</b>，看題目時先確認。</div>`,
+pics:{
+ planes:{h:176,cap:'同樣一根被拉的桿：垂直切只看到拉力，斜著切就同時出現拉力和剪力。',draw:W=>P.cols(W,2,430).map((c,i)=>{const w=c.w-56,x=c.c-w/2,y=62,k=i?20:0;let g=P.poly([[x,y-22],[c.c+k,y-22],[c.c-k,y+22],[x,y+22]],{f:'pale'})+arrow(x-2,y,x-26,y,'mut',3)+Ln(c.c+k,y-32,c.c-k,y+32,'sub',2,'5 4');
+   g+=i?arrow(c.c+3,y-6,c.c+40,y+11,'add',4)+arrow(c.c+3,y-6,c.c+18,y-39,'sub',4)+T(c.c+46,y+26,'拉',{c:'add',b:1})+T(c.c+30,y-36,'剪',{c:'sub',b:1,a:'start'}):arrow(c.c+3,y,c.c+42,y,'add',4)+T(c.c+30,y-10,'拉',{c:'add',b:1});
+   return g+T(c.c,128,i?'斜著切':'垂直切',{b:1})+T(c.c,150,i?'σ 和 τ 都有':'只有 σ',{c:'mut'})}).join('')},
+ tri:{h:206,cap:'圓心在 σx 和 σy 的正中間。橫邊是「差的一半」，直邊是 τ，斜邊就是半徑 R。',draw:W=>{const cx=W/2,y=92,r=74,a=P.rad(48),px=cx+r*Math.cos(a),py=y+r*Math.sin(a);return Ln(cx-126,y,cx+126,y,'ink',1.2)+P.ring(cx,y,r,{f:'add',s:'line',o:.08})+P.poly([[cx,y],[px,y],[px,py]],{f:'add',o:.15,s:'none'})+Ln(cx,y,px,y,'add',4)+Ln(px,y,px,py,'sub',4)+Ln(cx,y,px,py,'ink',4)+P.right(px,y,-1,1,9)+P.dot(cx,y)+P.dot(px,py,6)+T(cx-8,y-10,'圓心 = 平均',{b:1,a:'end',z:12})+T((cx+px)/2+2,y-9,'差的一半',{c:'add',b:1,z:12})+T(px+8,(y+py)/2+5,'τ',{c:'sub',b:1,z:16,a:'start'})+T((cx+px)/2-12,(y+py)/2+14,'R',{b:1,z:16,a:'end'})+T(cx,196,'R² = 差的一半² + τ²',{b:1})}},
+ readc:{h:196,cap:'最右邊是 σ₁，最左邊是 σ₂，最高和最低點的高度就是最大剪應力。',draw:W=>{const cx=W/2,y=98,r=62;return Ln(cx-130,y,cx+130,y,'ink',1.2)+P.ring(cx,y,r,{f:'add',o:.1,s:'add',w:2.5})+P.dot(cx,y,4)+P.dot(cx+r,y,7,'sub')+P.dot(cx-r,y,7,'sub')+P.dot(cx,y-r,7)+T(cx+r+12,y-9,'σ₁ 最大',{c:'sub',b:1,a:'start',z:12})+T(cx-r-12,y-9,'σ₂ 最小',{c:'sub',b:1,a:'end',z:12})+T(cx,y-r-13,'最大剪應力',{b:1,z:12})+Ln(cx,y,cx,y-r,'ink',2.5)+T(cx+8,y-r/2+4,'R',{b:1,a:'start'})+T(cx-r/2,y+18,'R',{b:1})+T(cx+r/2,y+18,'R',{b:1})+T(cx,184,'σ₁ = 圓心 + R　σ₂ = 圓心 − R',{b:1,z:12})}},
+ sign:{h:176,cap:'這張圖裡的 σx、σy、τ 全部是正的。題目箭頭跟它相反，就填負的。',draw:W=>{const x=W/2,y=88,a=30;return P.box(x-a,y-a,2*a,2*a)+arrow(x+a+14,y,x+a+46,y,'add',4)+arrow(x-a-14,y,x-a-46,y,'add',4)+arrow(x,y-a-14,x,y-a-42,'sub',4)+arrow(x,y+a+14,x,y+a+42,'sub',4)+arrow(x+a+7,y+24,x+a+7,y-24,'ink',2.5)+arrow(x-a-7,y-24,x-a-7,y+24,'ink',2.5)+arrow(x-24,y-a-7,x+24,y-a-7,'ink',2.5)+arrow(x+24,y+a+7,x-24,y+a+7,'ink',2.5)+T(x+a+50,y+4,'σx 拉',{c:'add',b:1,a:'start'})+T(x+10,y-a-30,'σy 拉',{c:'sub',b:1,a:'start'})+T(x+a+16,y-a+2,'τ 右側往上',{b:1,a:'start',z:12})}}},
 demo:{h:240,aria:'莫耳圓，隨應力改變',ctl:[{id:'x',label:'σx',unit:'MPa',min:-50,max:100,step:10,v:80},{id:'y',label:'σy',unit:'MPa',min:-50,max:100,step:10,v:20},{id:'t',label:'τ',unit:'MPa',min:-60,max:60,step:10,v:40}],
  draw:(v,W)=>circle(W,v.x,v.y,v.t),
  read:v=>{const m=calc(v.x,v.y,v.t);return `<span>σ₁ = <b class="a">${num(m.s1,1)}</b></span><span>σ₂ = <b class="s">${num(m.s2,1)}</b></span><span>τ<sub>max</sub> = <b>${num(m.R,1)}</b> MPa</span>`}},
