@@ -3,20 +3,23 @@
  * 全部是純函式，瀏覽器和 node 測試共用。
  */
 globalThis.Grader=(()=>{
-// 解析輸入：接受全形數字、千分位逗號、各種負號、分數（3/4）
+// 解析輸入：接受全形數字、千分位逗號、各種負號、分數（3/4）、度分秒（120°15′30″，換成十進位度數）
 function parse(text){
  const s=String(text??'').normalize('NFKC').replace(/[−–—]/g,'-').replace(/[,\s]/g,'');
+ const a=s.match(/^([+-]?)(\d+(?:\.\d+)?)[°度](?:(\d+(?:\.\d+)?)['′’分])?(?:(\d+(?:\.\d+)?)(?:["″”秒]|['′’]{2}))?$/);
+ if(a)return (a[1]==='-'?-1:1)*(+a[2]+(+(a[3]??0))/60+(+(a[4]??0))/3600);
  const n='[+-]?(?:\\d+\\.?\\d*|\\.\\d+)(?:e[+-]?\\d+)?';
  const m=s.match(new RegExp(`^(${n})(?:/(${n}))?$`,'i'));
  if(!m)return null;
  const v=m[2]===undefined?+m[1]:+m[1]/+m[2];
  return Number.isFinite(v)?v:null;
 }
-// 容許誤差：答案的 0.5%，或四捨五入到指定小數位的誤差，取較大者
-const tolerance=f=>Math.max(Math.abs(f.answer)*.005,.5*10**-(f.d??2)*1.02);
+// 容許誤差：答案的 0.5%，或四捨五入到指定小數位的誤差，取較大者。
+// 坐標、方位角、高程這類「數字大但要求準」的答案，用 f.tol 指定固定的容許誤差
+const tolerance=f=>f.tol??Math.max(Math.abs(f.answer)*.005,.5*10**-(f.d??2)*1.02);
 const near=(v,target,f)=>Math.abs(v-target)<=tolerance({...f,answer:target});
 
-// 批改一格。f＝{answer,d,traps:[{v,say}]}，回傳 {state:'blank'|'bad'|'ok'|'no',say}
+// 批改一格。f＝{answer,d,tol?,traps:[{v,say}]}，回傳 {state:'blank'|'bad'|'ok'|'no',say}
 function grade(text,f){
  if(String(text??'').trim()==='')return {state:'blank',say:'這格還沒填。'};
  const v=parse(text);
