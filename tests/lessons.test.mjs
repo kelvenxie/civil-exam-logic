@@ -40,6 +40,49 @@ const scan=d=>{
  const best=f=>{let m=[-1e9,0];const go=(lo,hi,st)=>{for(let a=lo;a<=hi;a+=st){const v=f(plane(d,a));if(v>m[0])m=[v,a]}};go(-90,90,.5);go(m[1]-.5,m[1]+.5,.002);return m};
  const hi=best(p=>p.n),lo=best(p=>-p.n);return{hi,lo:[-lo[0],lo[1]],tm:best(p=>Math.abs(p.t))[0]};
 };
+// 桁架：用勁度法（節點位移當未知數）求桿力與位移，獨立於教材的節點法、斷面法。AE 單位 kN
+function trussFE(t,AE=1e5){
+ const ns=Object.keys(t.n),N=ns.length*2,K=Array.from({length:N},()=>new Array(N+1).fill(0)),fix=new Set([...t.pin.flatMap(n=>[ns.indexOf(n)*2,ns.indexOf(n)*2+1]),...t.roller.map(n=>ns.indexOf(n)*2+1)]);
+ const geo=m=>{const [a,b]=[...m].map(c=>ns.indexOf(c)),dx=t.n[m[1]][0]-t.n[m[0]][0],dy=t.n[m[1]][1]-t.n[m[0]][1],L=Math.hypot(dx,dy);return{L,dof:[2*a,2*a+1,2*b,2*b+1],v:[-dx/L,-dy/L,dx/L,dy/L]}};
+ for(const m of t.m){const g=geo(m);g.dof.forEach((i,p)=>g.dof.forEach((j,q)=>{K[i][j]+=AE/g.L*g.v[p]*g.v[q]}))}
+ for(const [n,P] of Object.entries(t.load))K[ns.indexOf(n)*2+1][N]-=P;
+ for(const i of fix){K[i].fill(0);K[i][i]=1}
+ for(let i=0;i<N;i++){let p=i;for(let r=i;r<N;r++)if(Math.abs(K[r][i])>Math.abs(K[p][i]))p=r;[K[i],K[p]]=[K[p],K[i]];for(let r=i+1;r<N;r++){const f=K[r][i]/K[i][i];for(let c=i;c<=N;c++)K[r][c]-=f*K[i][c]}}
+ const u=new Array(N).fill(0);for(let i=N-1;i>=0;i--){let s=K[i][N];for(let c=i+1;c<N;c++)s-=K[i][c]*u[c];u[i]=s/K[i][i]}
+ const f={};for(const m of t.m){const g=geo(m);f[m]=AE/g.L*g.dof.reduce((s,i,p)=>s+g.v[p]*u[i],0)}
+ return{f,down:n=>-u[ns.indexOf(n)*2+1]};
+}
+// 靜不定梁：每跨切成許多小段的有限元素，均布載重換成節點上的小集中力，不使用任何固端彎矩公式。
+// 回傳各支承的反力、轉角、左右兩側的內彎矩（下側受拉為正）。EI 單位 kN·m²；mom＝節點外加力矩（順時針）；ei＝x 處的 EI 倍率
+function beamFE(b,EI=1e4,{mom,ei=()=>1,sink=[]}={}){
+ const keys=[...new Set([0,b.L,...(b.sup??[]),...(b.pts??[]).map(p=>p.x),...(b.udl??[]).flatMap(u=>[u.a,u.b])])].sort((p,q)=>p-q),xs=[0];
+ for(let i=1;i<keys.length;i++){const n=Math.ceil((keys[i]-keys[i-1])/.05);for(let j=1;j<=n;j++)xs.push(keys[i-1]+(keys[i]-keys[i-1])*j/n)}
+ const at=x=>xs.reduce((m,v,i)=>Math.abs(v-x)<Math.abs(xs[m]-x)?i:m,0),N=xs.length*2,B=3,K=Array.from({length:N},()=>new Float64Array(2*B+1)),F=new Float64Array(N);
+ // 自由度：2i＝向下位移、2i+1＝順時針轉角（dv/dx，v 向下）
+ const el=i=>{const h=xs[i+1]-xs[i],k=EI*ei(xs[i]+h/2)/h**3;return[[12*k,6*k*h,-12*k,6*k*h],[6*k*h,4*k*h*h,-6*k*h,2*k*h*h],[-12*k,-6*k*h,12*k,-6*k*h],[6*k*h,2*k*h*h,-6*k*h,4*k*h*h]]};
+ for(let i=0;i<xs.length-1;i++){const e=el(i);for(let p=0;p<4;p++)for(let q=0;q<4;q++)K[2*i+p][q-p+B]+=e[p][q];
+  const h=xs[i+1]-xs[i],m=xs[i]+h/2;for(const u of b.udl??[])if(m>u.a&&m<u.b){F[2*i]+=u.w*h/2;F[2*i+2]+=u.w*h/2}}
+ for(const p of b.pts??[])F[2*at(p.x)]+=p.P;if(mom)F[2*at(mom.x)+1]+=mom.M;
+ const load=F.slice(),big=1e13,sup=[...(b.fix?[0]:[]),...(b.sup??[]),...(b.fixR?[b.L]:[])],down=x=>(sink.find(s=>s.x===x)?.mm??0)/1000;
+ for(const x of sup){const i=2*at(x);K[i][B]+=big;F[i]+=big*down(x);if((x===0&&b.fix)||(x===b.L&&b.fixR))K[i+1][B]+=big}
+ for(let i=0;i<N;i++)for(let r=i+1;r<=Math.min(N-1,i+B);r++){const f=K[r][i-r+B]/K[i][B];if(f){for(let c=i;c<=Math.min(N-1,i+B);c++)K[r][c-r+B]-=f*K[i][c-i+B];F[r]-=f*F[i]}}
+ const u=new Float64Array(N);for(let i=N-1;i>=0;i--){let s=F[i];for(let c=i+1;c<=Math.min(N-1,i+B);c++)s-=K[i][c-i+B]*u[c];u[i]=s/K[i][B]}
+ const end=(i,p)=>el(i)[p].reduce((s,k,q)=>s+k*u[2*i+q],0);   // 第 i 段的桿端力：p＝1 左端力矩、3 右端力矩（順時針）
+ const n=xs.length-1;
+ return{th:x=>u[2*at(x)+1],v:x=>u[2*at(x)],cwR:x=>end(at(x),1),cwL:x=>end(at(x)-1,3),
+  R:x=>{const i=at(x);return load[2*i]-(i<n?end(i,0):0)-(i>0?end(i-1,2):0)}};
+}
+// 挫屈：每種端部條件直接積分 y''''＋k²y''＝0，找出邊界條件行列式第一次變號的 kL，再換算有效長度係數
+function buckleK(type){
+ const at1=k=>{ // 底部兩種獨立起始狀態 → 頂部狀態 [y,y',y'',y''']
+  const st=type===0?[[0,1,0,0],[0,0,0,1]]:[[0,0,1,0],[0,0,0,1]];
+  return st.map(s=>{let y=[...s];const n=400,h=1/n,d=v=>[v[1],v[2],v[3],-k*k*v[2]],ad=(p,q,c)=>p.map((v,i)=>v+c*q[i]);for(let i=0;i<n;i++){const a=d(y),b=d(ad(y,a,h/2)),c=d(ad(y,b,h/2)),e=d(ad(y,c,h));y=y.map((v,j)=>v+h/6*(a[j]+2*b[j]+2*c[j]+e[j]))}return y})};
+ const g=k=>{const [a,b]=at1(k),bc={0:v=>[v[0],v[2]],1:v=>[v[2],v[3]+k*k*v[1]],2:v=>[v[0],v[1]],3:v=>[v[0],v[2]]}[type],[p,q]=[bc(a),bc(b)];return p[0]*q[1]-p[1]*q[0]};
+ let a=.5,ga=g(a);for(let k=.6;k<8;k+=.1){const gb=g(k);if(ga*gb<0){let lo=k-.1,hi=k;for(let i=0;i<40;i++){const m=(lo+hi)/2;g(lo)*g(m)<=0?hi=m:lo=m}return Math.PI/lo}
+  ga=gb}
+ // 兩端固定時行列式只相切不變號，改找最小值
+ let m=[1e9];for(let k=5;k<7.5;k+=.001){const v=Math.abs(g(k));if(v<m[0])m=[v,k]}return Math.PI/m[1];
+}
 // 每課每題型的獨立驗算，回傳各格的期望值
 const CHECK={
 '01-units-trig':[
@@ -84,7 +127,30 @@ const CHECK={
  d=>{const p=plane(d,d.th);return[p.n,p.t]}],
 '12-beam-deflection':[
  d=>{const v=deflect(d.beam,d.E,slices([{b:d.b,h:d.h,y:0}]).I);return[v,d.beam.L*1000/v]},
- ...[0,1].map(()=>d=>{const I=slices([{b:d.b,h:d.h,y:0}]).I;return[deflect({...d.beam,udl:[]},d.E,I),deflect(d.beam,d.E,I)]})]
+ ...[0,1].map(()=>d=>{const I=slices([{b:d.b,h:d.h,y:0}]).I;return[deflect({...d.beam,udl:[]},d.E,I),deflect(d.beam,d.E,I)]})],
+'13-column-buckling':[
+ d=>{const I=4*integ(x=>x*x*2*Math.sqrt(d.d*d.d/4-x*x),0,d.d/2,4000)/2,KL=d.k*d.L;return[KL,d.E*1000*I*(Math.PI/(KL*1000))**2/1000]},
+ // 強軸：半波＝全長；弱軸：中間被撐住，半波＝一半
+ d=>[[d.Ix,d.L],[d.Iy,d.L/2]].map(([I,l])=>2e8*I*1e-8*(Math.PI/l)**2),
+ d=>{const P=2e8*d.I*1e-8*(Math.PI/(d.k*d.L))**2,s=P*1000/(d.A*100);return[Math.PI*Math.sqrt(2e5/s),s]}],
+'14-truss':[0,1,2].map(()=>d=>{const f=trussFE(d.t).f;return d.ask.map(m=>f[m])}),
+'15-virtual-work':[
+ d=>{const v=trussFE(d.t,d.A*200).down(d.node);return[v*d.A*200,v*1000]},
+ d=>{const f=beamFE({...d.beam},d.EI);return[f.v(d.beam.L)*1000,f.th(d.beam.L)*1000]},
+ // 沿著柱、梁走一遍，每一小段的曲率累加成轉角，再累加成位移
+ d=>{let th=0,x=0,y=0;const n=4000,M=d.P*d.a;for(let i=0;i<n;i++){const h=d.h/n;x+=(th+M/d.EI*h/2)*h;th+=M/d.EI*h}
+  for(let i=0;i<n;i++){const h=d.a/n,m=d.P*(d.a-(i+.5)*h);y+=(th+m/d.EI*h/2)*h;th+=m/d.EI*h}return[y*1000,x*1000]}],
+'16-force-method':[
+ ...[0,1].map(()=>d=>{const f=beamFE(d.beam);return[f.R(d.beam.L),-f.cwR(0)]}),
+ d=>{const L=d.beam.L/2,f=beamFE(d.beam,d.EI,{sink:[{x:L,mm:d.mm}]});return[f.R(L),f.cwR(L)]}],
+'17-slope-deflection':[
+ d=>{const f=beamFE(d.beam);return[f.cwR(0),f.cwL(d.beam.L)]},
+ d=>{const f=beamFE(d.beam),B=d.beam.sup[0];return[f.th(B)*1e4,f.cwL(B),f.cwR(0)]},
+ d=>{const f=beamFE(d.beam,d.EI,{sink:[{x:d.beam.L,mm:d.mm}]});return[f.cwR(0),f.cwL(d.beam.L)]}],
+'18-moment-distribution':[
+ d=>{const B=d.beam.sup[0],f=beamFE(d.beam,1e4,{mom:{x:B,M:d.M0},ei:x=>x<B?1:d.k});return[f.cwL(B)/d.M0,f.cwR(0)]},
+ d=>{const f=beamFE(d.beam),B=d.beam.sup[0];return[f.cwL(B),f.cwR(0)]},
+ d=>{const [,B,C]=d.beam.sup,f=beamFE(d.beam),l=(C-B)/2,w=d.beam.udl[0].w;return[f.cwL(B),f.cwR(B)+(f.R(0)+f.R(B)-w*B)*l-w*l*l/2]}]
 };
 const clean=(s,msg)=>assert.ok(!/NaN|undefined|Infinity|null/.test(s),`${msg} 出現異常文字：${s.match(/.{0,40}(NaN|undefined|Infinity|null).{0,20}/)?.[0]}`);
 
@@ -115,6 +181,17 @@ for(const l of Lessons.all){
   assert.ok(seen.size>=25,`變化太少：只有 ${seen.size} 種`);
  }));
 }
+test('講解圖文並行：每個小標題都有插圖，名稱對得上，而且畫得出來',()=>{
+ for(const l of Lessons.all){
+  const used=[...l.see.matchAll(/\[\[(\w+)\]\]/g)].map(m=>m[1]);
+  assert.deepEqual([...used].sort(),Object.keys(l.pics).sort(),`${l.id} 的插圖名稱對不上`);
+  for(const part of l.see.split('<h3>').slice(1))assert.ok(/\[\[\w+\]\]/.test(part),`${l.id}「${part.split('<')[0]}」沒有插圖`);
+  for(const [k,p] of Object.entries(l.pics)){assert.ok(p.cap&&p.h);for(const W of [280,320,460,700])clean(p.draw(W),`${l.id} ${k}`)}
+ }
+});
+test('有效長度係數與直接解微分方程的結果一致',()=>{
+ [1,2,.5,.7].forEach((k,i)=>close(k,buckleK(i),k*.003,`端部條件 ${i}`));
+});
 test('逐步例題：答案獨立重算',()=>{
  const s4=statics({L:3,fix:true,pts:[{P:10,x:3}],udl:[{w:4,a:0,b:3}]}),s5=statics({L:8,sup:[0,8],pts:[{P:24,x:2}],udl:[{w:3,a:0,b:8}]}),s6=statics({L:6,sup:[0,6],pts:[{P:12,x:2}]});
  const y=x=>16*x-2*x*x,V=x=>16-4*x;
@@ -126,6 +203,12 @@ test('逐步例題：答案獨立重算',()=>{
  Object.assign(want,{'07-axial-torsion':[60000/300,200/2e5*1000,2,J/1e6,2e6*30/J],'08-section-properties':[t.A,t.A*t.yb,t.yb,part(20,0,30),part(40,30,40),t.I],
   '09-bending-stress':[t.yb,t.H-t.yb,t.I/t.yb,sg(0),sg(t.H)],'10-shear-stress':[r.I,750,r.Q(25),1e5*r.Q(25)*1e3/(r.I*1e4*300),1],
   '11-mohr-circle':[50,m.tm,m.hi[0],m.lo[0],m.hi[1]],'12-beam-deflection':[r.I,r.I/1e5,25000*r.I*1e4/1e13,df(50),df(100)]});
+ const eu=KL=>2e5*slices([{b:6,h:4,y:0}]).I*1e4*(Math.PI/KL)**2/1000,king=P=>({n:{A:[0,0],C:[4,0],B:[8,0],D:[4,3]},m:['AC','CB','AD','DB','CD'],pin:['A'],roller:['B'],load:{C:P}}),t24=trussFE(king(24)),t1=trussFE(king(1));
+ const f16=beamFE({L:6,fix:true,sup:[6],udl:[{w:8,a:0,b:6}]}),c0=beamFE({L:6,fix:true,udl:[{w:8,a:0,b:6}]}),c1=beamFE({L:6,fix:true,pts:[{P:1,x:6}]}),fx=(L,w)=>beamFE({L,fix:true,fixR:true,udl:[{w,a:0,b:L}]}),b17={L:9,fix:true,fixR:true,sup:[6],udl:[{w:12,a:0,b:6}]},f17=beamFE(b17);
+ const b18={L:10,fix:true,sup:[4,10],udl:[{w:18,a:0,b:4}],pts:[{P:8,x:7}]},f18=beamFE(b18),d18=beamFE({L:10,fix:true,sup:[4,10]},1e4,{mom:{x:4,M:1}}).cwL(4),un=fx(4,18).cwL(4)+beamFE({L:6,fix:true,sup:[6],pts:[{P:8,x:3}]}).cwR(0);
+ Object.assign(want,{'13-column-buckling':[slices([{b:6,h:4,y:0}]).I,2000,eu(2000),eu(2000)*1000/2400,eu(4000)],'14-truss':[12,.6,t24.f.AD,t24.f.AC,t24.f.CD],
+  '15-virtual-work':[t1.f.AD,t1.f.AC,2*t24.f.AD*t1.f.AD*5,t24.down('C')*1e5,t24.down('C')*1000],'16-force-method':[c0.v(6)*1e4,c1.v(6)*1e4,f16.R(6),f16.R(0),-f16.cwR(0)],
+  '17-slope-deflection':[fx(6,12).cwL(6),f17.th(6)*1e4,f17.cwL(6),f17.cwR(0),f17.cwL(9)],'18-moment-distribution':[d18,un,-un*d18,f18.cwL(4),f18.cwR(0)]});
  for(const l of Lessons.all)l.guide.steps.forEach((s,i)=>{close(s.answer,want[l.id][i],Math.max(.006,Math.abs(want[l.id][i])*2e-3),`${l.id} 第 ${i+1} 步`);for(const t of s.traps??[])assert.equal(Grader.grade(String(t.v),s).state,'no')});
 });
 test('互動圖在滑桿兩端都畫得出來',()=>{

@@ -1,14 +1,17 @@
 /* 第 5 課：支承反力 */
 {
-const {num,figure,solve,FIG_H}=Beam;
+const P=Pic;
+const {num,T,Ln,arrow,figure,solve,FIG_H}=Beam;
 const fig=(b,aria,opt)=>({h:FIG_H,aria,draw:W=>figure(W,b,opt)});
 Lessons.add({
 id:'05-reactions',no:5,unit:'力學的地基',title:'支承反力',goal:'任何簡支梁、外伸梁，都能用三條平衡方程式求出支承反力。',mins:55,
 see:`
 <h3>物體不動，代表三件事同時成立</h3>
+[[three]]
 <div class="f"><b class="a">Σ</b>F<sub>x</sub> = 0　<b class="a">Σ</b>F<sub>y</sub> = 0　<b class="a">Σ</b>M = 0</div>
 <p>左右不跑、上下不動、也不轉。三條方程式，最多解三個未知數。</p>
 <h3>支承能擋住什麼，就提供什麼反力</h3>
+[[sup]]
 <dl class="parts">
 <dt>滾支 ○</dt><dd>只擋上下：1 個未知數</dd>
 <dt>鉸支 △</dt><dd>擋上下和左右：2 個未知數</dd>
@@ -21,7 +24,14 @@ see:`
 <li>用上下平衡求 R<sub>A</sub> = 總載重 − R<sub>B</sub>。</li>
 <li>對 B 點再取一次力矩檢查。</li>
 </ol>
-<div class="exam"><b>答案是負的怎麼辦？</b>不用重算。負號代表實際方向和假設相反，也就是支承要把梁<b>往下拉住</b>。外伸梁常會出現。</div>`,
+[[atA]]
+<div class="exam"><b>答案是負的怎麼辦？</b>不用重算。負號代表實際方向和假設相反，也就是支承要把梁<b>往下拉住</b>。外伸梁常會出現。</div>
+[[over]]`,
+pics:{
+ three:{h:138,cap:'三種可能的動作都要抵銷：左右的力、上下的力、轉動的力矩。',draw:W=>P.cols(W,3).map((c,i)=>{const y=60,b=P.box(c.c-22,y-14,44,28),k=c.w/2-6;return b+[arrow(c.c-k,y,c.c-25,y,'add',4)+arrow(c.c+k,y,c.c+25,y,'add',4),arrow(c.c,14,c.c,y-17,'sub',4)+arrow(c.c,106,c.c,y+17,'sub',4),P.turn(c.c,y,34,150,40,'sub')+P.turn(c.c,y,34,-150,-40,'add')][i]+T(c.c,130,['左右抵銷','上下抵銷','轉動抵銷'][i],{b:1,z:12})}).join('')},
+ sup:{h:186,cap:'藍色箭頭就是反力。支承擋住幾個方向，就有幾個未知數。',draw:W=>P.cols(W,3).map((c,i)=>{const y=66,x=c.c-(i===2?10:0);return T(c.c,16,['滾支','鉸支','固定端'][i],{b:1})+P.box(x-(i===2?0:29),y-5,i===2?52:58,10)+[P.roller(x,y+5)+Ln(x-22,y+22,x+22,y+22,'ink',2),P.pin(x,y+5)+Ln(x-22,y+21,x+22,y+21,'ink',2),P.wall(x,y,48)][i]+arrow(x+(i===2?8:0),y+66,x+(i===2?8:0),y+(i===2?10:28),'add',4)+(i?arrow(x-(i===2?38:44),y+(i===2?0:13),x-(i===2?10:13),y+(i===2?0:13),'add',4):'')+(i===2?P.turn(x+4,y,30,60,-35,'add'):'')+T(c.c,152,['上下','上下＋左右','上下＋左右＋轉'][i],{z:12})+T(c.c,174,`${i+1} 個未知數`,{c:'add',b:1})}).join('')},
+ atA:{h:178,cap:'站在 A 點看轉動：R<sub>A</sub> 直接通過 A，力臂是 0，所以算式裡只剩 P 和 R<sub>B</sub>。',draw:W=>{const w=Math.min(W-80,290),x=(W-w)/2,y=70,p=x+w*.4;return P.box(x,y-6,w,12)+P.dot(x,y,8,'sub')+T(x,y-16,'A（轉動點）',{c:'sub',b:1,z:12,a:'start'})+arrow(x,y+48,x,y+11,'mut',3)+T(x+9,y+42,P.sb('R','A')+' 力臂 0',{c:'mut',z:12,a:'start'})+arrow(p+16,22,p+16,y-8,'sub',4)+T(p+26,34,'P',{c:'sub',b:1,a:'start'})+arrow(x+w,y+48,x+w,y+9,'add',4)+T(x+w-9,y+42,P.sb('R','B'),{c:'add',b:1,a:'end'})+P.dim(x,132,p+16,132,'P 的力臂',{c:'sub'})+P.dim(x,158,x+w,158,P.sb('R','B')+' 的力臂',{c:'add'})}},
+ over:{h:148,cap:'右邊懸出去的力會把左端翹起來，所以 A 要往下拉住，反力是負的。',draw:W=>{const w=Math.min(W-70,300),x=(W-w)/2,y=70,b=x+w*.55;return Ln(x,y-10,x+w,y+16,'line',9)+P.box(x,y-6,w,12)+P.roller(b,y+6)+T(b,y+40,'B',{b:1})+arrow(x+w,20,x+w,y-8,'sub',4)+T(x+w-10,30,'P',{c:'sub',b:1,a:'end'})+arrow(x,y+8,x,y+44,'add',4)+T(x+10,y+36,'A 往下拉',{c:'add',b:1,a:'start'})+arrow(x+22,y-14,x+22,y-38,'mut',2.5)+T(x+32,y-26,'想翹起來',{c:'mut',z:12,a:'start'})+arrow(b,y+66,b,y+48,'add',4)}}},
 demo:{h:FIG_H,aria:'簡支梁載重與兩端反力',ctl:[{id:'P',label:'集中力 P',unit:'kN',min:0,max:60,step:5,v:40},{id:'x',label:'P 的位置',unit:'m',min:1,max:7,step:1,v:2},{id:'w',label:'均布載重 w',unit:'kN/m',min:0,max:6,step:1,v:0}],
  draw:(v,W)=>figure(W,{L:8,sup:[0,8],pts:v.P?[{P:v.P,x:v.x}]:[],udl:v.w?[{w:v.w,a:0,b:8}]:[]},{react:true}),
  read:v=>{const RB=(v.P*v.x+v.w*32)/8,t=v.P+v.w*8;return `<span>R<sub>A</sub> = <b class="a">${num(t-RB,1)}</b> kN</span><span>R<sub>B</sub> = <b class="a">${num(RB,1)}</b> kN</span><span>相加 = 總載重 <b>${num(t,1)}</b> kN</span>`}},

@@ -80,3 +80,7 @@ main.learn{padding-top:28px;padding-bottom:56px}
 /* 首頁「今天要做的」 */
 .start{padding:26px 0;border-bottom:1.5px solid var(--line)}
 .start h2{font-size:24px;margin-bottom:12px}
+
+/* 講解插圖 */
+.pic{margin:6px 0 18px;padding:12px 10px 10px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg)}
+.pic .fig{margin:0}.pic figcaption{margin-top:6px;font-size:15px;line-height:1.55;color:var(--mut)}

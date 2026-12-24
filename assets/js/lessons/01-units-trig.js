@@ -1,5 +1,6 @@
 /* 第 1 課：單位換算與三角函數 */
 {
+const P=Pic;
 const {num,T,Ln,arrow}=Beam,rad=d=>d*Math.PI/180;
 // 畫力的分解三角形
 const tri=(W,F,a,full,labels=['','',''])=>{
@@ -13,16 +14,41 @@ id:'01-units-trig',no:1,unit:'力學的地基',title:'單位與三角函數',goa
 see:`
 <h3>單位換算＝乘上一個等於 1 的分數</h3>
 <p>1 m = 1000 mm，所以「1000 mm ÷ 1 m」等於 1。乘上去數量不變，只換了寫法。把單位一起寫進算式，能上下消掉的就是對的。</p>
+[[force]]
 <dl class="parts">
 <dt>力</dt><dd>1 tf = 1000 kgf = 9.81 kN；1 kN = 1000 N</dd>
 <dt>應力</dt><dd>力 ÷ 面積。1 MPa = 1 N/mm²；1 kgf/cm² = 0.0981 MPa</dd>
 <dt>面積</dt><dd>長度的倍數要平方：1 m² = 1000 × 1000 = 1,000,000 mm²</dd>
 </dl>
+[[area]]
 <h3>三角函數＝斜的東西在兩個方向各占多少</h3>
+[[sides]]
 <p>直角三角形裡，角度固定，三邊的比例就固定。計算機已經存好這些比例：</p>
-<div class="f">sin θ = 對邊 ÷ 斜邊<br>cos θ = 鄰邊 ÷ 斜邊<br>tan θ = 對邊 ÷ 鄰邊</div>
+<div class="f">sin θ = <b class="s">對邊</b> ÷ 斜邊<br>cos θ = <b class="a">鄰邊</b> ÷ 斜邊<br>tan θ = <b class="s">對邊</b> ÷ <b class="a">鄰邊</b></div>
+[[sct]]
 <p>斜的力 F 與水平夾 θ 時，<b class="a">水平分力 = F cos θ</b>（貼著角的那邊），<b class="s">垂直分力 = F sin θ</b>（角對面的那邊）。</p>
+[[flip]]
 <div class="exam"><b>最常見的失分：</b>角度如果是跟<b>垂直線</b>夾的，sin 和 cos 就要對調。先畫三角形，再決定用哪個。計算機也要確認在 DEG（度）模式。</div>`,
+pics:{
+ // 同樣大小的力，三種寫法
+ force:{h:128,cap:'同一個力，三種寫法。長度一樣長，只是單位不同。',draw:W=>{const w=Math.min(W-20,380),x=(W-w)/2;return [['1 tf（公噸力）','ink'],['1000 kgf（公斤力）','add'],['9.81 kN（千牛頓）','sub']].map(([t,c],i)=>P.box(x,6+i*40,w,32,{s:c})+T(W/2,27+i*40,t,{c,b:1,z:15})).join('')}},
+ area:{h:196,cap:'邊長變 1000 倍，面積要變 1000 × 1000 倍，所以是一百萬個小格（圖上的格子是放大示意）。',draw:W=>{const s=140,x=W/2-s/2+6,y=8;let g=P.box(x,y,s,s,{s:'add'});for(let i=1;i<14;i++)g+=Ln(x+i*10,y,x+i*10,y+s,'line',1)+Ln(x,y+i*10,x+s,y+i*10,'line',1);
+  return g+P.box(x,y,s,s,{f:'none',s:'add',w:2.5})+P.dim(x,y+s+12,x+s,y+s+12,'1 m = 1000 mm')+T(x-10,y+62,'1 m',{c:'mut',z:12,a:'end'})+T(x-10,y+80,'= 1000 mm',{c:'mut',z:12,a:'end'})+P.box(x,y,10,10,{f:'sub',s:'sub',w:1})+T(x+16,y+30,'一小格 = 1 mm²',{c:'sub',z:12,b:1,a:'start'})}},
+ // 三邊的名稱
+ sides:{h:226,cap:'先找到角 θ，再認邊：正對面是對邊，貼著 θ 的是鄰邊，最長那條是斜邊。',draw:W=>{const x0=W/2-120,y0=180,x1=x0+190,y1=y0-128;
+  return P.poly([[x0,y0],[x1,y0],[x1,y1]],{f:'pale',s:'none'})+P.right(x1,y0,-1,-1,13)+Ln(x0,y0,x1,y1,'ink',5)+Ln(x0,y0,x1,y0,'add',5)+Ln(x1,y0,x1,y1,'sub',5)+P.arc(x0,y0,44,0,34,'mut',2.5)+T(x0+58,y0-13,'θ',{b:1,z:18})
+   +T((x0+x1)/2-14,(y0+y1)/2-28,'斜邊',{b:1,z:18,a:'end'})+T((x0+x1)/2-14,(y0+y1)/2-10,'最長、斜的',{c:'mut',z:12,a:'end'})
+   +T(x1+12,(y0+y1)/2,'對邊',{c:'sub',b:1,z:18,a:'start'})+T(x1+12,(y0+y1)/2+18,'θ 正對面',{c:'mut',z:12,a:'start'})
+   +T((x0+x1)/2,y0+25,'鄰邊',{c:'add',b:1,z:18})+T((x0+x1)/2,y0+42,'貼著 θ 的那條',{c:'mut',z:12})}},
+ // 三個函數各用到哪兩條邊
+ sct:{h:166,cap:'粗線就是要用的兩條邊。sin 用對邊和斜邊，cos 用鄰邊和斜邊，tan 不用斜邊。',draw:W=>P.cols(W,3).map((c,i)=>{const x0=c.c-38,x1=c.c+38,y0=72,y1=18,on=[[0,1,1],[1,0,1],[1,1,0]][i],L=(a,b,d,e,k,o)=>Ln(a,b,d,e,o?k:'line',o?5:2);
+   const top=i===1?['鄰邊','add']:['對邊','sub'],bot=i===2?['鄰邊','add']:['斜邊','ink'];
+   return L(x0,y0,x1,y0,'add',on[0])+L(x1,y0,x1,y1,'sub',on[1])+L(x0,y0,x1,y1,'ink',on[2])+P.arc(x0,y0,20,0,35)+T(x0+27,y0-6,'θ',{z:12,b:1})
+    +T(c.c,104,['sin','cos','tan'][i]+' θ =',{b:1,z:15})+T(c.c,128,top[0],{c:top[1],b:1,z:15})+Ln(c.c-24,135,c.c+24,135,'ink',2)+T(c.c,154,bot[0],{c:bot[1],b:1,z:15})}).join('')},
+ // 角度換到另一個角，名稱就對調
+ flip:{h:190,cap:'三角形一樣，θ 換了位置，對邊和鄰邊就對調。所以一定要先找 θ 在哪個角。',draw:W=>P.cols(W,2,420).map((c,i)=>{const x0=c.c-60,x1=c.c+34,y0=140,y1=62;
+   return T(c.c,20,i?'θ 跟垂直線夾':'θ 跟水平線夾',{b:1})+T(c.c,38,i?'垂直 = F cos θ':'水平 = F cos θ',{c:'add',z:12,b:1})+Ln(x0,y0,x1,y1,'ink',4)+Ln(x0,y0,x1,y0,i?'sub':'add',4)+Ln(x1,y0,x1,y1,i?'add':'sub',4)
+    +(i?P.arc(x1,y1,24,219,270)+T(x1-14,y1+42,'θ',{b:1}):P.arc(x0,y0,26,0,39)+T(x0+37,y0-9,'θ',{b:1}))+T(c.c-4,y0+21,i?'對邊':'鄰邊',{c:i?'sub':'add',b:1})+T(x1+7,(y0+y1)/2+8,i?'鄰邊':'對邊',{c:i?'add':'sub',b:1,a:'start'})+T((x0+x1)/2-12,(y0+y1)/2-8,'F',{b:1,a:'end'})}).join('')}},
 demo:{h:232,aria:'斜力分解成水平與垂直分力的直角三角形',
  ctl:[{id:'F',label:'力 F',unit:'kN',min:20,max:100,step:5,v:80},{id:'a',label:'與水平的夾角 θ',unit:'°',min:10,max:80,step:5,v:30}],
  draw:(v,W)=>tri(W,v.F,v.a,100,['水平','垂直','F']),

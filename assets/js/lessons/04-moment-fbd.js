@@ -1,5 +1,6 @@
 /* 第 4 課：力矩與自由體圖 */
 {
+const P=Pic;
 const {num,T,Ln,arrow,scale}=Beam,rad=d=>d*Math.PI/180;
 // 蹺蹺板：左邊固定 30 kN 在 2 m，右邊可調
 const seesaw=(W,P,d)=>{
@@ -22,11 +23,14 @@ id:'04-moment-fbd',no:4,unit:'力學的地基',title:'力矩與自由體圖',goa
 see:`
 <h3>力矩＝力 × 垂直距離</h3>
 <div class="f">M = F × d</div>
+[[door]] [[perp]]
 <p>開門時推門把很輕鬆，推門軸旁邊就很吃力，因為距離 d 變短了。這裡的 d 是轉動點到<b>力的作用線的垂直距離</b>，單位是 kN·m。</p>
 <p>方向自己規定，但整題要一致。這裡用<b>逆時針為正</b>。平衡的意思就是：順時針和逆時針的力矩剛好抵銷。</p>
 <h3>分布載重先換成一個集中力</h3>
 <p>算力矩時，把整段 w 用一個合力代替：大小 = <b class="a">w × 長度</b>，作用在那段的<b>正中間</b>。這正是上一課的矩形面積。</p>
+[[udl]]
 <h3>自由體圖：把構件「剪下來」</h3>
+[[fbd]]
 <ol>
 <li>把要分析的構件單獨畫出來，不畫周圍的東西。</li>
 <li>標上所有載重。</li>
@@ -34,6 +38,14 @@ see:`
 <li>標尺寸和正方向。</li>
 </ol>
 <div class="exam"><b>最重要的習慣：</b>先畫自由體圖再列式。漏掉一個力，後面全錯；而考卷上的圖本身也是閱卷的依據。</div>`,
+pics:{
+ door:{h:172,cap:'從上往下看一扇門：同樣的力，推門把（d 大）轉得動，推門軸旁（d 小）轉不動。',draw:W=>P.cols(W,2,430).map((c,i)=>{const w=c.w-50,x=c.c-w/2,y=92,d=i?w*.25:w*.92;return P.box(x,y-5,w,10,{f:'pale'})+P.dot(x,y,8)+T(x,y+24,'門軸',{z:12,c:'mut'})+arrow(x+d,y-52,x+d,y-8,'sub',4)+T(x+d,y-58,'F',{c:'sub',b:1})+P.dim(x,y+42,x+d,y+42,i?'d 小':'d 大',{c:'add'})+T(c.c,164,i?'很吃力':'很輕鬆',{b:1})}).join('')},
+ perp:{h:176,cap:'力是斜的時候，d 不是沿著桿子量，是從轉動點「垂直」量到力的延長線。',draw:W=>{const x=W/2-110,y=118,L=190,a=P.rad(40),px=x+L,d=L*Math.sin(a),fx=x+d*Math.sin(a),fy=y+d*Math.cos(a)*-1;
+  // 力沿 40° 斜向下作用在 px；作用線通過 (px,y)，方向 (cos,sin)
+  const ux=Math.cos(a),uy=Math.sin(a),t=(x-px)*ux,qx=px+t*ux,qy=y+t*uy;
+  return Ln(qx-20*ux,qy-20*uy,px+24*ux,y+24*uy,'mut',1.5,'6 4')+Ln(x,y,px,y,'ink',6)+P.dot(x,y,8)+T(x,y+26,'轉動點 O',{b:1,z:12})+arrow(px-64*ux,y-64*uy,px-5*ux,y-5*uy,'sub',4)+T(px-30*ux+16,y-30*uy-8,'F',{c:'sub',b:1,a:'start'})+Ln(x,y,qx,qy,'add',3.5)+T((x+qx)/2-8,(y+qy)/2-4,'d',{c:'add',b:1,z:17,a:'end'})+`<g transform="translate(${qx} ${qy}) rotate(40)">${P.right(0,0,1,1,11)}</g>`+T(px-4,y+24,'桿長（不是 d）',{c:'mut',z:12,a:'end'})}},
+ udl:{h:168,cap:'均布載重換成一個合力：大小是 w × 長度，位置在正中間。',draw:W=>P.cols(W,2,430).map((c,i)=>{const w=c.w-50,x=c.c-w/2,y=92;return (i?arrow(c.c,34,c.c,y-8,'add',4.5)+T(c.c,26,'5 × 4 = 20 kN',{c:'add',b:1,z:12}):P.udl(x,x+w,y-6,30)+T(c.c,48,'5 kN/m',{c:'sub',b:1,z:12}))+P.box(x,y-6,w,11)+P.pin(x,y+6)+P.roller(x+w,y+6)+(i?P.dim(x,134,c.c,134,'2 m')+P.dim(c.c,134,x+w,134,'2 m'):P.dim(x,134,x+w,134,'4 m'))}).join('')},
+ fbd:{h:252,cap:'上：真實的梁。下：自由體圖，把支承拿掉，換成它原本提供的力（藍色）。',draw:W=>{const w=Math.min(W-90,280),x=(W-w)/2,p=x+w*.35;let g='';for(const [y,f] of [[74,0],[194,1]]){g+=arrow(p,y-46,p,y-7,'sub',4)+T(p+10,y-34,'10 kN',{c:'sub',b:1,a:'start'})+P.box(x,y-6,w,12);g+=f?arrow(x,y+44,x,y+9,'add',4)+T(x+10,y+38,P.sb('R','A'),{c:'add',b:1,a:'start'})+arrow(x+w,y+44,x+w,y+9,'add',4)+T(x+w-10,y+38,P.sb('R','B'),{c:'add',b:1,a:'end'}):P.pin(x,y+6)+P.roller(x+w,y+6)+T(x,y+38,'A',{b:1})+T(x+w,y+38,'B',{b:1})}return g+arrow(W/2+20,108,W/2+20,136,'mut',2.5)+T(W/2+32,127,'剪掉支承',{c:'mut',z:12,a:'start'})}}},
 demo:{h:234,aria:'蹺蹺板左右兩側力矩平衡',ctl:[{id:'P',label:'右側重量',unit:'kN',min:10,max:60,step:5,v:30},{id:'d',label:'右側距離',unit:'m',min:.5,max:4,step:.5,v:3}],
  draw:(v,W)=>seesaw(W,v.P,v.d),
  read:v=>{const m=60-v.P*v.d;return `<span>左側 30 × 2 = <b class="s">60</b></span><span>右側 ${v.P} × ${num(v.d,1)} = <b class="a">${num(v.P*v.d,1)}</b> kN·m</span><span>${m===0?'<b>平衡</b>':m>0?'往左倒，差 '+num(m,1):'往右倒，差 '+num(-m,1)}</span>`}},

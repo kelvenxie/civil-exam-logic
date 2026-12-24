@@ -1,25 +1,35 @@
 /* 第 8 課：斷面性質 */
 {
-const {num,T,Ln}=Beam,{props,rect,tee,ibeam,box,draw,figure}=Section;
+const P=Pic;
+const {num,T,Ln,arrow}=Beam,{props,rect,tee,ibeam,box,draw,figure}=Section;
 Lessons.add({
 id:'08-section-properties',no:8,unit:'材料力學',title:'斷面性質',goal:'找得到任何組合斷面的形心，並算出慣性矩 I 和斷面模數 S。',mins:60,
 see:`
 <h3>形心＝面積的平均高度</h3>
+[[cent]]
 <div class="f">ȳ = <b class="a">Σ</b>(A·y) ÷ <b class="a">Σ</b>A</div>
 <p>把斷面拆成幾個矩形，每塊的面積乘上它中心的高度，加起來再除以總面積。跟第 3 課找合力位置是同一招。</p>
 <h3>慣性矩 I＝抵抗彎曲的能力</h3>
+[[flat]]
 <div class="f">矩形：I = b h³ ÷ 12</div>
 <p>高度是<b>三次方</b>。同樣一塊木板，立著放比平放硬得多，就是因為 h 變大了。</p>
 <h3>平行軸定理：離形心越遠，貢獻越大</h3>
+[[axis]]
 <div class="f">I = <b class="a">Σ</b>( I₀ + A d² )</div>
 <dl class="parts">
 <dt>I₀</dt><dd>每一塊對自己中心的 bh³/12</dd>
 <dt>d</dt><dd>這一塊的中心<b class="s">減</b>整個斷面形心的距離</dd></dl>
 <p>工字梁把材料放在上下兩端，就是為了讓 d 變大。</p>
 <h3>斷面模數 S</h3>
+[[smod]]
 <div class="f">S = I ÷ c</div>
 <p>c 是形心到最外緣的距離。矩形的 S = bh² ÷ 6。</p>
 <div class="exam"><b>最常見的失分：</b>d 要從<b>整個斷面的形心</b>量，不是從底部量。上下對稱的斷面，形心直接在一半高，不用算。</div>`,
+pics:{
+ cent:{h:196,cap:'把 T 形拆成兩塊，各有自己的中心（小黑點）。整體形心在兩者之間，偏向面積大的那塊。',draw:W=>{const x=W/2-24,b=172,k=3.4;return P.box(x-50,b-40*k,100,10*k,{f:'sub',o:.25,s:'sub'})+P.box(x-28,b-30*k,56,30*k,{f:'add',o:.2,s:'add'})+P.dot(x,b-35*k)+P.dot(x,b-15*k)+T(x-56,b-34*k,'翼板',{c:'sub',b:1,a:'end',z:12})+T(x-34,b-14*k,'腹板',{c:'add',b:1,a:'end',z:12})+Ln(x-62,b-23*k,x+66,b-23*k,'ink',2.5,'7 5')+P.dim(x+72,b,x+72,b-23*k,'')+T(x+80,b-10*k,'形心',{b:1,a:'start'})+T(x+80,b-10*k+16,'高度 ȳ',{b:1,a:'start'})+Ln(x-62,b,x+78,b,'mut',1.2)}},
+ flat:{h:158,cap:'同一塊木板踩上去：平放會彎很多，立起來幾乎不彎，因為 h 是三次方。',draw:W=>P.cols(W,2,430).map((c,i)=>{const w=c.w-46,x=c.c-w/2,s=i?4:24,t=i?26:7,f=k=>p=>50+k+s*(1-((p-c.c)/(w/2))**2);return P.curve(f(0),x,x+w,'ink',2)+P.curve(f(t),x,x+w,'ink',2)+Ln(x,50,x,50+t,'ink',2)+Ln(x+w,50,x+w,50+t,'ink',2)+arrow(c.c,14,c.c,48+s,'sub',4)+P.pin(x+4,51+t)+P.roller(x+w-4,51+t)+T(c.c,116,i?'立放：h 大':'平放：h 小',{b:1})+T(c.c,138,i?'I 大，很硬':'I 小，很軟',{c:i?'add':'sub',b:1})}).join('')},
+ axis:{h:196,cap:'d 是「這一塊的中心」到「整個斷面形心」的距離。翼板離得遠，A d² 就很大。',draw:W=>{const x=W/2-20,y=94;return P.box(x-46,18,92,20,{f:'sub',o:.3,s:'sub'})+P.box(x-7,38,14,112)+P.box(x-46,150,92,20,{f:'sub',o:.3,s:'sub'})+Ln(x-66,y,x+72,y,'ink',2.5,'7 5')+T(x-70,y-8,'整體形心',{b:1,z:12,a:'start'})+P.dot(x,28)+P.dot(x,160)+P.dim(x+60,28,x+60,y,'d',{c:'sub'})+P.dim(x+60,y,x+60,160,'d',{c:'sub'})+T(x-52,32,'A',{c:'sub',b:1,a:'end'})+T(x-52,164,'A',{c:'sub',b:1,a:'end'})}},
+ smod:{h:170,cap:'c 是形心到最外緣的距離。上下不對稱時有兩個 c，各算一個 S。',draw:W=>P.cols(W,2,430).map((c,i)=>{const x=c.c-22,b=138,h=108,y=i?b-h*.62:b-h/2;return (i?P.box(x-38,b-h,76,24)+P.box(x-15,b-h+24,30,h-24):P.box(x-26,b-h,52,h))+Ln(x-46,y,x+48,y,'sub',2.5,'6 4')+P.dim(x+54,b-h,x+54,y,i?'c 上':'c',{c:'add'})+P.dim(x+54,y,x+54,b,i?'c 下':'c',{c:'add'})+T(c.c-10,160,i?'兩個 c 不同':'兩個 c 相同',{b:1})}).join('')}},
 demo:{h:250,aria:'T 形斷面與形心位置',ctl:[{id:'bf',label:'翼板寬',unit:'cm',min:20,max:60,step:5,v:40},{id:'hw',label:'腹板高',unit:'cm',min:20,max:60,step:5,v:30}],
  draw:(v,W)=>draw(tee(v.bf,10,20,v.hw),{cx:W/2+10,top:28,h:188,w:Math.min(W-130,260),na:true}).g,
  read:v=>{const p=props(tee(v.bf,10,20,v.hw));return `<span>形心離底部 ȳ = <b class="s">${num(p.yb,1)}</b> cm</span><span>I = <b class="a">${num(p.I,0)}</b> cm⁴</span>`}},

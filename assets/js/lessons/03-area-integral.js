@@ -1,5 +1,6 @@
 /* 第 3 課：面積與積分 */
 {
+const P=Pic;
 const {num,T,Ln,arrow,scale,P0}=Beam;
 // 上圖：載重 w=2+x；下圖：累積到 x 的面積
 const acc=(W,x)=>{
@@ -25,16 +26,28 @@ id:'03-area-integral',no:3,unit:'力學的地基',title:'面積與積分',goal:'
 see:`
 <h3>積分＝把無限多個細長條加起來</h3>
 <p>每一條的面積是「高 f(x) × 寬 dx」，從 a 加到 b 就寫成 <b class="a">∫<sub>a</sub><sup>b</sup> f(x) dx</b>，意思就是曲線下方的面積。拖動 x，看藍色面積怎麼一路累積成下面那條線。</p>
+[[strips]]
 <h3>計算規則：微分倒著做</h3>
 <div class="f">∫ x<sup>n</sup> dx = x<sup>n+1</sup> ÷ (n+1)</div>
 <p>口訣：<b>次方加 1，再除以新的次方</b>。求一段範圍時，把上限代入的值<b class="s">減掉</b>下限代入的值。</p>
+[[half]] [[limits]]
 <dl class="parts"><dt>∫ 5 dx</dt><dd>= 5x</dd><dt>∫ 4x dx</dt><dd>= 4 × x²/2 = 2x²</dd><dt>∫ 3x² dx</dt><dd>= 3 × x³/3 = x³</dd></dl>
 <h3>直線圖形用幾何公式更快</h3>
+[[shapes]]
 <dl class="parts">
 <dt>矩形</dt><dd>面積 = 底 × 高；合力在<b>正中間</b></dd>
 <dt>三角形</dt><dd>面積 = ½ × 底 × 高；合力在<b>距離較重那一端 ⅓</b> 的位置</dd>
 <dt>梯形</dt><dd>拆成一個矩形加一個三角形，分開算再合起來</dd></dl>
 <div class="exam"><b>考試用在哪：</b>分布載重的總重、剪力圖面積求彎矩、側向土壓力（三角形分布）的合力和作用點，全部是這一課。</div>`,
+pics:{
+ strips:{h:176,cap:'每一條都是「高 × 寬」的小長方形。切得越細，加起來越接近真正的面積。',draw:W=>P.cols(W,2,430).map((c,i)=>{const w=c.w-34,x=c.c-w/2,f=p=>120-34-46*Math.sin((p-x)/w*2.6),n=[5,18][i],k=w/n;let g='';for(let j=0;j<n;j++){const p=x+j*k,q=f(p+k/2);g+=P.box(p,q,k,120-q,{f:'add',o:.3,s:'add',w:1})}
+   return g+P.curve(f,x,x+w,'ink',2.5)+Ln(x,120,x+w,120,'ink',1.5)+(i?'':P.dim(x+2*k,126,x+3*k,126,'寬 dx')+T(x+2.5*k,96,'高',{z:12,b:1})+T(x+2.5*k,110,'f(x)',{z:12,b:1}))+T(c.c,164,i?'切很細 → 就是積分':'切 5 條，還有誤差',{b:1,z:12})}).join('')},
+ half:{h:172,cap:'y = x 底下是三角形，剛好是正方形 x × x 的一半，所以 ∫ x dx = x² ÷ 2。',draw:W=>{const s=112,x=W/2-s/2,y=130;return P.box(x,y-s,s,s,{f:'none',s:'line',dash:'5 4'})+P.poly([[x,y],[x+s,y],[x+s,y-s]],{f:'add',o:.3,s:'add'})+Ln(x,y,x+s+14,y-s-14,'ink',2.5)+T(x+s*.66,y-26,'x²/2',{c:'add',b:1,z:16})+P.dim(x,y+12,x+s,y+12,'底 = x')+P.dim(x+s+18,y-s,x+s+18,y,'高 = x')+T(x+s+20,y-s-6,'y = x',{a:'start',b:1})}},
+ limits:{h:142,cap:'要 a 到 b 的面積，就用「0 到 b」減掉「0 到 a」。',draw:W=>P.cols(W,3).map((c,i)=>{const w=c.w-36,x=c.c-w/2,f=p=>84-24-34*(p-x)/w,a=x+w*.35,b=x+w*.85,[p,q,k]=[[x,b,'add'],[x,a,'sub'],[a,b,'add']][i];return P.area(f,p,q,84,k,.35)+P.curve(f,x,x+w,'ink',2)+Ln(x,84,x+w,84,'ink',1.5)+T(a,100,'a',{z:12,b:1})+T(b,100,'b',{z:12,b:1})+T(c.c,130,['0 到 b','0 到 a','a 到 b'][i],{c:k,b:1})+(i?T(c.x,60,i===1?'−':'=',{b:1,z:20}):'')}).join('')},
+ shapes:{h:172,cap:'藍色箭頭是合力的位置：矩形在正中間，三角形靠近重的那一端 ⅓ 處。',draw:W=>P.cols(W,3).map((c,i)=>{const w=c.w-34,x=c.c-w/2,y=112,h=44,t=[h,0,18][i],z=[.5,2/3,0][i];
+   const s=P.poly([[x,y],[x,y-t],[x+w,y-h],[x+w,y]],{f:'sub',o:.25,s:'sub'});
+   return T(c.c,16,['矩形','三角形','梯形'][i],{b:1})+s+(i<2?arrow(x+w*z,30,x+w*z,y-2,'add',4)+(i?P.dim(x,y+12,x+w*z,y+12,'⅔')+P.dim(x+w*z,y+12,x+w,y+12,'⅓'):P.dim(x,y+12,c.c,y+12,'½')+P.dim(c.c,y+12,x+w,y+12,'½')):Ln(x,y-t,x+w,y-t,'ink',2,'5 4')+T(c.c,y-5,'矩形',{z:12,b:1})+T(x+w-4,y-25,'三角形',{z:12,b:1,a:'end'}))
+    +T(c.c,160,['底 × 高','½ × 底 × 高','兩塊相加'][i],{z:12,b:1})}).join('')}},
 demo:{h:276,aria:'上方是面積，下方是面積累積曲線',ctl:[{id:'x',label:'加到哪個位置 x',unit:'m',min:0,max:6,step:.5,v:3}],
  draw:(v,W)=>acc(W,v.x),read:v=>`<span>這裡的高度 f = <b class="s">${num(2+v.x,1)}</b></span><span>累積面積 F = 2x + x²/2 = <b class="a">${num(2*v.x+v.x**2/2,2)}</b></span>`},
 think:[
