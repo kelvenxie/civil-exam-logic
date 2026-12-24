@@ -12,7 +12,9 @@ const LESSONS=[
  '13-column-buckling','14-truss','15-virtual-work',
  '16-force-method','17-slope-deflection','18-moment-distribution',
  '19-influence-beam','20-influence-truss','21-frame',
- '22-soil-phases','23-effective-stress','24-seepage'
+ '22-soil-phases','23-effective-stress','24-seepage',
+ '25-consolidation-settlement','26-consolidation-time','27-shear-strength',
+ '28-earth-pressure','29-bearing-capacity','30-rc-beam'
 ];
 const CORE=['random','grader','scheduler','beam','section','truss','pic','soil'];
 const me=document.currentScript,base=me.src.replace(/boot\.js.*$/,'');
